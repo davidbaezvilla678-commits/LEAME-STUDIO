@@ -1,0 +1,49 @@
+"use client";
+
+import { useRef } from "react";
+import Chat from "./chat/Chat";
+import RevealText from "./RevealText";
+import SectionLabel from "./SectionLabel";
+import { useScrollReveal } from "./useScrollReveal";
+import { chatSection } from "@/content/site";
+
+export default function Conversemos() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
+
+  return (
+    <section
+      ref={ref}
+      id="conversemos"
+      aria-labelledby="conversemos-title"
+      className="on-dark relative z-[1] overflow-hidden bg-vino-profundo py-28 text-crema md:py-40"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-[20vw] -bottom-[30vw] aspect-square w-[60vw] min-w-[420px] rounded-full border border-rosa/15"
+      />
+      <div className="relative mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-12">
+        <div className="lg:col-span-5">
+          <SectionLabel index="III" label={chatSection.label} className="text-rosa" />
+          <RevealText
+            id="conversemos-title"
+            text={chatSection.title}
+            className="mt-6 font-display text-[clamp(2.8rem,7vw,6.2rem)] leading-[1] font-normal tracking-[-0.015em]"
+          />
+          <p data-reveal className="mt-4 font-script text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-rosa">
+            {chatSection.script}
+          </p>
+          <p data-reveal className="mt-8 max-w-md leading-relaxed text-crema/85">
+            {chatSection.intro}
+          </p>
+          <p data-reveal className="mt-6 max-w-md text-sm leading-relaxed text-crema/70">
+            {chatSection.note}
+          </p>
+        </div>
+        <div data-reveal className="lg:col-span-6 lg:col-start-7">
+          <Chat />
+        </div>
+      </div>
+    </section>
+  );
+}

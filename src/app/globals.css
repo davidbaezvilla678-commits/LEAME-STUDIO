@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Tokens de marca LÉAME
+   Para cambiar un color, cámbialo aquí y se actualiza en todo el sitio.
+   Las clases de Tailwind usan estos nombres: bg-vino, text-crema, border-rosa…
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  /* Sin la paleta por defecto de Tailwind: solo colores de marca. */
+  --color-*: initial;
+
+  --color-vino: #4a1a1c;          /* principal */
+  --color-vino-profundo: #35100f; /* fondos oscuros */
+  --color-crema: #f1ebe3;         /* fondo claro */
+  --color-papel: #fbf8f4;         /* superficies */
+  --color-rosa: #d6a59f;          /* acento (solo sobre fondos oscuros para texto) */
+  --color-tinta: #2b1514;         /* texto */
+
+  --ease-leame: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-typing: typing 1.1s var(--ease-leame) infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes typing {
+    0%, 70%, 100% { opacity: 0.3; transform: translateY(0); }
+    35%           { opacity: 1;   transform: translateY(-3px); }
+  }
+}
+
+@theme inline {
+  --font-display: var(--font-bodoni), "Bodoni 72", "Didot", "Times New Roman", serif;
+  --font-script: var(--font-pinyon), "Snell Roundhand", cursive;
+  --font-sans: var(--font-jost), "Futura", system-ui, sans-serif;
+}
+
+/* ── Base ─────────────────────────────────────────────────── */
+@layer base {
+  html {
+    --focus: var(--color-vino);
+    background: var(--color-vino);
+    color: var(--color-tinta);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html,
+  body {
+    overflow-x: clip; /* nunca scroll horizontal */
+    /* El chat crece con los mensajes: sin esto el navegador
+       "persigue" el contenido y la página salta. */
+    overflow-anchor: none;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-vino);
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background: var(--color-rosa);
+    color: var(--color-tinta);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* Secciones oscuras: el foco y la selección cambian a rosa. */
+  .on-dark {
+    --focus: var(--color-rosa);
+  }
+  .on-light {
+    --focus: var(--color-vino);
+  }
+}
+
+/* ── Utilidades propias ───────────────────────────────────── */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  /* Textura de papel: ruido SVG muy sutil, estático. */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .mask-line {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* deja espacio para descendentes y acentos sin recortarlos */
+    padding-block: 0.08em 0.12em;
+    margin-block: -0.08em -0.12em;
+  }
+  .mask-line > span {
+    display: inline-block;
+    will-change: transform;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Estados iniciales de animación
+   Solo aplican si: (1) hay JS (clase .js puesta en <head>) y
+   (2) la persona no pidió reducir el movimiento.
+   Si el JS falla, un temporizador quita .js y todo queda visible.
+   ───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-hero-reveal] {
+    opacity: 0;
+  }
+  .js [data-hero-word] {
+    transform: translateY(110%);
+  }
+  /* La sección de servicios deja ver la capa de color atada al scroll. */
+  .js [data-tone-section] {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}

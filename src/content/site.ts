@@ -1,0 +1,337 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  LÉAME Creative Studio · contenido del sitio
+ * ─────────────────────────────────────────────────────────────
+ *  Todo el texto de la página y del chat vive aquí.
+ *  Para cambiar algo, edita el texto entre comillas y guarda.
+ *  No hace falta tocar ningún otro archivo.
+ *
+ *  · Correo e Instagram ............ `contact`
+ *  · Textos del inicio ............. `hero`
+ *  · Servicios ..................... `services`
+ *  · Cómo trabajamos ............... `process`
+ *  · Respuestas del chat ........... `chat`
+ * ─────────────────────────────────────────────────────────────
+ */
+
+/* ── Contacto ─────────────────────────────────────────────── */
+// PLACEHOLDER: cambia el correo por el real del estudio.
+const email = "hola@ejemplo.com";
+const instagram = "leame_creative"; // sin la @
+const city = "Querétaro, México";
+
+export const contact = {
+  email,
+  instagram,
+  instagramUrl: `https://www.instagram.com/${instagram}/`,
+  city,
+};
+
+/* ── Marca ────────────────────────────────────────────────── */
+export const brand = {
+  name: "LÉAME",
+  descriptor: "Creative Studio",
+  tagline: "Every brand has a story",
+  // Línea corta del pie, bajo el logo. PENDIENTE: que la dueña la confirme.
+  // Lo que va entre *asteriscos* sale en cursiva rosa.
+  slogan: "Read the brand. *Think LÉAME.*",
+};
+
+/* ── Inicio (hero) ────────────────────────────────────────── */
+export const hero = {
+  // Las palabras entre *asteriscos* se muestran en cursiva.
+  title:
+    "Branding, marketing y contenido para marcas que quieren verse *como lo que son.*",
+  subtitle:
+    "Estudio creativo en Querétaro. Construimos la identidad, la estrategia y el contenido de tu marca, de la idea a la publicación.",
+  primaryCta: "Pedir cotización",
+  secondaryCta: "Ver servicios",
+};
+
+/* ── Textos de interfaz ───────────────────────────────────── */
+export const ui = {
+  skipLink: "Saltar al contenido",
+  headerCta: "Cotizar",
+  menuOpen: "Menú",
+  menuClose: "Cerrar",
+  menuTitle: "Navegación",
+  heroMeta: "Branding · Marketing · Content",
+  scrollCue: "Desliza",
+  marqueePause: "Pausar",
+  marqueePlay: "Reanudar",
+  marqueeLabel: "Pausar la cinta de servicios",
+  serviceIncludes: "Incluye",
+  instagramLabel: "Instagram",
+  studioLabel: "Estudio",
+  backToTop: "Volver arriba",
+};
+
+/* ── Navegación ───────────────────────────────────────────── */
+export const nav = [
+  { label: "Servicios", href: "#servicios" },
+  { label: "Proceso", href: "#proceso" },
+  { label: "Conversemos", href: "#conversemos" },
+  { label: "Contacto", href: "#contacto" },
+];
+
+/* ── Servicios ────────────────────────────────────────────── */
+export const servicesSection = {
+  label: "Servicios",
+  title: "Lo que hacemos por *tu marca*",
+  intro:
+    "Cinco servicios que se pueden contratar por separado o juntos, con la misma mirada de principio a fin.",
+  cta: "Cotizar",
+};
+
+export const services = [
+  {
+    title: "Branding",
+    description:
+      "La base visual de tu marca, pensada para que se reconozca y se use con coherencia.",
+    includes: ["Logotipo", "Paleta de color", "Tipografía", "Lineamientos"],
+  },
+  {
+    title: "Marketing",
+    description:
+      "Estrategia de comunicación: qué decir, a quién y por dónde, para que cada pieza tenga un propósito.",
+    includes: ["Estrategia de comunicación"],
+  },
+  {
+    title: "Social media",
+    description:
+      "Planeación y diseño de publicaciones con una línea gráfica que se reconoce en el feed.",
+    includes: ["Planeación", "Diseño de publicaciones"],
+  },
+  {
+    title: "Content creation",
+    description:
+      "Contenido propio que cuenta la historia de tu marca con una imagen cuidada.",
+    includes: ["Fotografía de producto", "Piezas gráficas", "Textos"],
+  },
+  {
+    title: "Dirección creativa",
+    description:
+      "Una sola mirada para toda la marca, para que cada punto de contacto hable el mismo idioma.",
+    includes: ["Visión integral de marca"],
+  },
+];
+
+/* ── Marquee ──────────────────────────────────────────────── */
+export const marquee = [
+  "Branding",
+  "Marketing",
+  "Social media",
+  "Content creation",
+  "Dirección creativa",
+];
+
+/* ── Cómo trabajamos ──────────────────────────────────────── */
+export const processSection = {
+  label: "Proceso",
+  title: "Cómo *trabajamos*",
+  intro:
+    "Cuatro pasos, siempre en este orden. Así cada decisión de diseño tiene una razón detrás.",
+};
+
+export const process = [
+  {
+    title: "Escuchamos",
+    text: "Conocemos tu marca, a tu público y lo que quieres lograr antes de diseñar nada.",
+  },
+  {
+    title: "Estrategia",
+    text: "Definimos el mensaje, el tono y el camino visual que va a seguir tu marca.",
+  },
+  {
+    title: "Creación",
+    text: "Diseñamos la identidad, el contenido y las piezas, y lo revisamos contigo.",
+  },
+  {
+    title: "Entrega",
+    text: "Recibes los archivos finales y las guías para que tu marca se use bien desde el primer día.",
+  },
+];
+
+/* ── Contacto (sección final) ─────────────────────────────── */
+export const contactSection = {
+  label: "Contacto",
+  title: "Cuéntanos la *historia* de tu marca.",
+  intro:
+    "Escríbenos por correo o por Instagram con lo que tienes en mente. El estudio te responde con una cotización a la medida de tu proyecto.",
+  cta: "Pedir cotización",
+};
+
+/* ── Conversemos (chat) ───────────────────────────────────── */
+export const chatSection = {
+  label: "Conversemos",
+  title: "Conversemos",
+  script: "Cuéntanos tu historia",
+  intro:
+    "Resuelve tus dudas rápidas aquí o arma el resumen de tu proyecto en cuatro preguntas. Después lo envías al estudio por correo o por DM.",
+  note: "Respuestas preparadas por el estudio. No es inteligencia artificial y no guarda tus datos.",
+};
+
+/**
+ * Respuestas del chat.
+ * · `label`: texto del botón de respuesta rápida (si es null, no aparece botón).
+ * · `keywords`: palabras que activan la respuesta cuando alguien escribe.
+ *   Escríbelas sin acentos y en minúsculas. Basta con el inicio de la palabra
+ *   (por ejemplo "cotiz" encuentra "cotizar" y "cotización").
+ * · El orden importa: si un mensaje coincide con varias, gana la primera.
+ */
+export type ChatReply = {
+  text: string;
+  list?: string[];
+  links?: { label: string; href: string }[];
+};
+
+export type ChatIntent = {
+  id: string;
+  label: string | null;
+  keywords: string[];
+  reply?: ChatReply;
+  /** "quote" inicia el flujo de cotización */
+  action?: "quote";
+};
+
+export const chat = {
+  assistantName: "Asistente de LÉAME",
+  status: "Respuestas preparadas",
+  greeting:
+    "Hola, soy el asistente de LÉAME. Puedo contarte qué hacemos, cómo trabajamos o ayudarte a armar una cotización. ¿Por dónde empezamos?",
+  inputLabel: "Escribe tu mensaje",
+  inputPlaceholder: "Escribe tu pregunta…",
+  sendLabel: "Enviar",
+  typingLabel: "LÉAME está escribiendo",
+
+  intents: [
+    {
+      id: "cotizar",
+      label: "Cotizar",
+      keywords: [
+        "cotiz",
+        "precio",
+        "costo",
+        "cuesta",
+        "cuanto cobran",
+        "presupuesto",
+        "tarifa",
+        "paquete",
+        "contratar",
+      ],
+      action: "quote",
+    },
+    {
+      id: "tiempos",
+      label: "Tiempos",
+      keywords: ["tiempo", "cuanto tarda", "tardan", "plazo", "fecha", "cuando", "dias", "semana", "urgente", "rapido"],
+      reply: {
+        text: "Dependen del alcance de cada proyecto. El estudio confirma fechas junto con la cotización.",
+      },
+    },
+    {
+      id: "proceso",
+      label: "Cómo trabajan",
+      keywords: ["como trabajan", "proceso", "pasos", "metodo", "como funciona", "metodologia", "trabajan"],
+      reply: {
+        text: "Trabajamos en cuatro pasos:",
+        list: process.map((step, i) => `${i + 1}. ${step.title}: ${step.text}`),
+      },
+    },
+    {
+      id: "contacto",
+      label: "Contacto",
+      keywords: ["contacto", "correo", "mail", "email", "instagram", "insta", "dm", "ubicacion", "donde", "queretaro", "telefono", "whatsapp", "escribir"],
+      reply: {
+        text: `Escríbenos a ${email} o mándanos DM en Instagram a @${instagram}. Estamos en ${city}.`,
+        links: [
+          { label: email, href: `mailto:${email}` },
+          { label: `@${instagram}`, href: `https://www.instagram.com/${instagram}/` },
+        ],
+      },
+    },
+    {
+      id: "que-hacen",
+      label: "¿Qué hacen?",
+      keywords: ["que hacen", "quienes son", "que es leame", "a que se dedican", "leame", "estudio", "agencia"],
+      reply: {
+        text: "LÉAME es un estudio creativo en Querétaro. Hacemos branding, marketing, social media, content creation y dirección creativa para que tu marca cuente su historia con una imagen cuidada.",
+      },
+    },
+    {
+      id: "servicios",
+      label: "Servicios",
+      keywords: ["servicio", "ofrecen", "branding", "marca", "marketing", "social", "redes", "contenido", "content", "foto", "logo", "direccion creativa", "diseno", "publicacion", "post"],
+      reply: {
+        text: "Estos son nuestros cinco servicios:",
+        list: services.map((s) => `${s.title}: ${s.includes.join(", ").toLowerCase()}.`),
+      },
+    },
+    {
+      id: "saludo",
+      label: null,
+      keywords: ["hola", "buenas", "buen dia", "buenos dias", "buenas tardes", "hey", "que tal"],
+      reply: {
+        text: "¡Hola! Pregúntame por servicios, proceso, tiempos o contacto. Si ya tienes un proyecto en mente, te ayudo a armar la cotización.",
+      },
+    },
+    {
+      id: "gracias",
+      label: null,
+      keywords: ["gracias", "thank", "mil gracias", "perfecto", "genial"],
+      reply: {
+        text: "Con gusto. Aquí sigo si necesitas algo más.",
+      },
+    },
+  ] satisfies ChatIntent[],
+
+  fallback: {
+    text: "Esa pregunta la responde mejor el estudio directamente. Si quieres, armamos un resumen de tu proyecto para que se lo envíes.",
+    cta: "Armar resumen",
+  },
+
+  /** Flujo guiado de cotización: 4 preguntas y un resumen final. */
+  quote: {
+    start:
+      "Va. Te hago cuatro preguntas y al final te doy un resumen para enviar al estudio. Escribe «cancelar» si quieres salir.",
+    startWithService: (service: string) =>
+      `Perfecto, armemos tu cotización de ${service}. Son tres preguntas rápidas. Escribe «cancelar» si quieres salir.`,
+    steps: [
+      { key: "nombre", label: "Nombre", question: "¿Cómo te llamas?" },
+      {
+        key: "negocio",
+        label: "Negocio",
+        question: "¿Cómo se llama tu negocio y a qué se dedica?",
+      },
+      {
+        key: "servicio",
+        label: "Servicio",
+        question: "¿Qué servicio te interesa?",
+        options: [...services.map((s) => s.title), "Varios / aún no sé"],
+      },
+      {
+        key: "objetivo",
+        label: "Objetivo y fechas",
+        question: "¿Qué quieres lograr y para cuándo te gustaría tenerlo?",
+      },
+    ],
+    cancelLabel: "Cancelar",
+    cancelKeywords: ["cancelar", "salir", "olvidalo", "detener"],
+    cancelled: "Sin problema, lo dejamos aquí. ¿Te ayudo con algo más?",
+    summaryIntro: "Listo. Este es el resumen de tu proyecto:",
+    summaryHeader: "Hola, LÉAME. Me gustaría cotizar un proyecto.",
+    copyLabel: "Copiar resumen",
+    copiedLabel: "Resumen copiado",
+    emailLabel: "Abrir en mi correo",
+    sendHint: `Cópialo y envíalo a ${email} o por DM a @${instagram}. El estudio te responde con la cotización y las fechas.`,
+    restartLabel: "Empezar de nuevo",
+    // Si alguien pide cotizar con una cotización a medias:
+    restartQuestion: "Ya tienes una cotización en curso. ¿Empezamos de nuevo?",
+    restartYes: "Sí, empezar de nuevo",
+    restartNo: "Seguir donde iba",
+    resumeText: "Perfecto, seguimos.",
+    answerPlaceholder: "Escribe tu respuesta…",
+    userQuoteMessage: (service?: string) =>
+      service ? `Quiero cotizar ${service}` : "Quiero cotizar un proyecto",
+  },
+};
