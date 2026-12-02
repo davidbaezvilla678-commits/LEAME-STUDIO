@@ -23,12 +23,12 @@ export function useScrollReveal(scope: RefObject<HTMLElement | null>) {
         (n) => n.getBoundingClientRect().top > window.innerHeight,
       );
       if (!items.length) return;
-      gsap.set(items, { opacity: 0, y: 36 });
+      gsap.set(items, { opacity: 0, y: 24 });
       ScrollTrigger.batch(items, {
-        start: "top 90%",
+        start: "top 92%",
         once: true,
         onEnter: (batch) =>
-          gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: "leame", stagger: 0.08, overwrite: true }),
+          gsap.to(batch, { opacity: 1, y: 0, duration: 1, ease: "leame", stagger: 0.1, overwrite: true }),
       });
     });
     });

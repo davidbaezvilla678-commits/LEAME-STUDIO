@@ -16,6 +16,7 @@ export default function Conversemos() {
       ref={ref}
       id="conversemos"
       aria-labelledby="conversemos-title"
+      data-tone-section
       className="on-dark relative z-[1] overflow-hidden bg-vino-profundo py-28 text-crema md:py-40"
     >
       <div

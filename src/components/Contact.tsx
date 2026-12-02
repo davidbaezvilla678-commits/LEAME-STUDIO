@@ -29,6 +29,7 @@ export default function Contact() {
         ref={ref}
         id="contacto"
         aria-labelledby="contacto-title"
+        data-tone-section
         className="relative z-[1] bg-crema pt-28 pb-24 text-tinta md:pt-40 md:pb-32"
       >
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">

@@ -49,9 +49,9 @@ export default function RevealText({
         if (rect.top < window.innerHeight) return; // ya visible: no lo escondemos
         gsap.from(el.querySelectorAll("[data-word]"), {
           yPercent: 110,
-          duration: 0.7,
+          duration: 0.95,
           ease: "leame",
-          stagger: 0.04,
+          stagger: 0.045,
           scrollTrigger: { trigger: el, start: "top 85%", once: true },
         });
       });

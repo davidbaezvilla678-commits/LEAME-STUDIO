@@ -55,6 +55,8 @@ export default function Footer() {
   return (
     <footer
       ref={ref}
+      id="pie"
+      data-tone-section
       className="on-dark relative z-[1] overflow-hidden bg-vino text-crema"
     >
       <div className="mx-auto max-w-[1400px] px-5 pt-24 sm:px-8 md:pt-32 lg:px-12">

@@ -6,32 +6,71 @@ import { useIsoLayoutEffect } from "@/lib/motion";
 import { whenIdle } from "@/lib/idle";
 
 /**
- * Capa fija color crema cuya opacidad está atada al scroll:
- * el fondo pasa del vino del hero al crema de servicios.
- * (Solo opacidad, así se mantiene fluido.)
+ * Fondo que cambia de color con el scroll, sin cortes entre secciones.
+ * Hay una capa fija por sección (en el mismo orden que la página); cada una
+ * se funde encima de la anterior cuando su sección entra en pantalla.
+ * Solo se anima la opacidad. Sin JS o con "reducir movimiento" cada sección
+ * conserva su propio fondo (ver [data-tone-section] en globals.css).
  */
+const STOPS = [
+  { target: "#servicios", color: "bg-crema" },
+  { target: "#proceso", color: "bg-papel" },
+  { target: "#conversemos", color: "bg-vino-profundo" },
+  { target: "#contacto", color: "bg-crema" },
+  { target: "#pie", color: "bg-vino" },
+];
+
+/* La transición dura desde que la sección asoma hasta que llega a media pantalla. */
+const START = 0.92;
+const END = 0.42;
+
 export default function ToneShift() {
   const ref = useRef<HTMLDivElement>(null);
 
   useIsoLayoutEffect(() => {
-    const layer = ref.current;
-    if (!layer) return;
+    const root = ref.current;
+    if (!root) return;
+    const layers = Array.from(root.children) as HTMLElement[];
     const { gsap } = getGsap();
+    const mq = window.matchMedia(MOTION_OK);
+
+    // Estado inicial inmediato (p. ej. si se abre la página en #contacto),
+    // así nunca se ve una sección sin su fondo mientras carga lo demás.
+    if (mq.matches) {
+      const h = window.innerHeight;
+      STOPS.forEach((s, i) => {
+        const el = document.querySelector(s.target);
+        if (!el) return;
+        const t = el.getBoundingClientRect().top / h;
+        const p = Math.min(1, Math.max(0, (START - t) / (START - END)));
+        gsap.set(layers[i], { opacity: p });
+      });
+    }
+
     let mm: ReturnType<typeof gsap.matchMedia> | undefined;
     const cancel = whenIdle(() => {
-    mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
-      gsap.fromTo(
-        layer,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: { trigger: "#servicios", start: "top bottom", end: "top 45%", scrub: true },
-        },
-      );
-    });
-    }, 600);
+      mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        STOPS.forEach((s, i) => {
+          if (!document.querySelector(s.target)) return;
+          gsap.fromTo(
+            layers[i],
+            { opacity: 0 },
+            {
+              opacity: 1,
+              ease: "none",
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: s.target,
+                start: `top ${START * 100}%`,
+                end: `top ${END * 100}%`,
+                scrub: 0.6, // pequeño retardo: el color "alcanza" al scroll con suavidad
+              },
+            },
+          );
+        });
+      });
+    }, 300);
     return () => {
       cancel();
       mm?.revert();
@@ -42,7 +81,14 @@ export default function ToneShift() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh] bg-crema opacity-0"
-    />
+      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]"
+    >
+      {STOPS.map((s) => (
+        <div
+          key={s.target}
+          className={`absolute inset-0 opacity-0 ${s.color}`}
+        />
+      ))}
+    </div>
   );
 }
