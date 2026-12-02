@@ -83,7 +83,11 @@ export const nav = [
 /* ── Servicios ────────────────────────────────────────────── */
 export const servicesSection = {
   label: "Servicios",
-  title: "Lo que hacemos por *tu marca*",
+  title: "Lo que hacemos por",
+  // Debajo del título, en cursiva, estas palabras se turnan solas.
+  // La primera es la que leen los lectores de pantalla y la que queda fija
+  // con "reducir movimiento".
+  rotating: ["tu marca", "tu negocio", "tu historia", "tu proyecto"],
   intro:
     "Cinco servicios que se pueden contratar por separado o juntos, con la misma mirada de principio a fin.",
   cta: "Cotizar",

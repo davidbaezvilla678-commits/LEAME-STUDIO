@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, Fragment, useRef } from "react";
+import { createElement, Fragment, useRef, type ReactNode } from "react";
 import { getGsap, MOTION_OK } from "@/lib/gsap";
 import { useIsoLayoutEffect } from "@/lib/motion";
 import { whenIdle } from "@/lib/idle";
@@ -13,6 +13,10 @@ type Props = {
   id?: string;
   italicClassName?: string;
   lang?: string;
+  /** Algo más que se revela al final, en línea nueva (p. ej. una palabra que rota). */
+  after?: ReactNode;
+  /** Texto para lectores de pantalla si `after` agrega contenido visual. */
+  srText?: string;
 };
 
 /**
@@ -26,6 +30,8 @@ export default function RevealText({
   id,
   italicClassName = "italic",
   lang,
+  after,
+  srText,
 }: Props) {
   const ref = useRef<HTMLElement>(null);
   const words = splitWords(text);
@@ -60,12 +66,15 @@ export default function RevealText({
     as,
     { ref, id, className, lang },
     <>
-      <span className="sr-only">{plain(text)}</span>
+      <span className="sr-only">{srText ?? plain(text)}</span>
       <span aria-hidden>
         {words.map((w, i) => (
           <Fragment key={i}>
             <span className="mask-line">
-              <span data-word className={w.italic ? italicClassName : undefined}>
+              <span
+                data-word
+                className={w.italic ? italicClassName : undefined}
+              >
                 {w.text}
               </span>
               {i < words.length - 1 && !w.breakAfter ? "\u00a0" : null}
@@ -73,6 +82,14 @@ export default function RevealText({
             {w.breakAfter ? <br /> : null}
           </Fragment>
         ))}
+        {after ? (
+          <>
+            <br />
+            <span className="mask-line">
+              <span data-word>{after}</span>
+            </span>
+          </>
+        ) : null}
       </span>
     </>,
   );

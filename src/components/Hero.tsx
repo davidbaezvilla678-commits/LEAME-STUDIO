@@ -7,7 +7,12 @@ import Envelope from "./Envelope";
 import LocalTime from "./LocalTime";
 import { brand, contact, hero, ui } from "@/content/site";
 import { getGsap, MOTION_OK } from "@/lib/gsap";
-import { EASE, prefersReducedMotion, requestQuote, useIsoLayoutEffect } from "@/lib/motion";
+import {
+  EASE,
+  prefersReducedMotion,
+  requestQuote,
+  useIsoLayoutEffect,
+} from "@/lib/motion";
 import { plain, splitWords } from "@/lib/words";
 import { whenIdle } from "@/lib/idle";
 
@@ -24,15 +29,30 @@ export default function Hero() {
     const controls: { stop: () => void }[] = [];
     if (!prefersReducedMotion()) {
       const q = (s: string) => Array.from(el.querySelectorAll<HTMLElement>(s));
-      const fadeUp = { opacity: [0, 1], transform: ["translateY(18px)", "translateY(0px)"] };
+      const fadeUp = {
+        opacity: [0, 1],
+        transform: ["translateY(18px)", "translateY(0px)"],
+      };
       controls.push(
-        animate(q('[data-hero-reveal="script"]'), fadeUp, { duration: 0.7, ease: EASE, delay: 0.1 }),
+        animate(q('[data-hero-reveal="script"]'), fadeUp, {
+          duration: 0.7,
+          ease: EASE,
+          delay: 0.1,
+        }),
         animate(
           q("[data-hero-word]"),
           { transform: ["translateY(110%)", "translateY(0%)"] },
-          { duration: 0.7, ease: EASE, delay: stagger(0.035, { startDelay: 0.22 }) },
+          {
+            duration: 0.7,
+            ease: EASE,
+            delay: stagger(0.035, { startDelay: 0.22 }),
+          },
         ),
-        animate(q('[data-hero-reveal="sub"]'), fadeUp, { duration: 0.7, ease: EASE, delay: 0.7 }),
+        animate(q('[data-hero-reveal="sub"]'), fadeUp, {
+          duration: 0.7,
+          ease: EASE,
+          delay: 0.7,
+        }),
         animate(q('[data-hero-reveal="cta"]'), fadeUp, {
           duration: 0.6,
           ease: EASE,
@@ -40,10 +60,17 @@ export default function Hero() {
         }),
         animate(
           q('[data-hero-reveal="art"]'),
-          { opacity: [0, 1], transform: ["translateY(40px)", "translateY(0px)"] },
+          {
+            opacity: [0, 1],
+            transform: ["translateY(40px)", "translateY(0px)"],
+          },
           { duration: 0.7, ease: EASE, delay: 0.45 },
         ),
-        animate(q('[data-hero-reveal="meta"]'), { opacity: [0, 1] }, { duration: 0.7, ease: EASE, delay: 1.1 }),
+        animate(
+          q('[data-hero-reveal="meta"]'),
+          { opacity: [0, 1] },
+          { duration: 0.7, ease: EASE, delay: 1.1 },
+        ),
       );
     }
 
@@ -51,24 +78,49 @@ export default function Hero() {
     const { gsap } = getGsap();
     let mm: ReturnType<typeof gsap.matchMedia> | undefined;
     const cancel = whenIdle(() => {
-    mm = gsap.matchMedia();
-    mm.add(
-      MOTION_OK,
-      () => {
-        const scrub = { trigger: el, start: "top top", end: "bottom top", scrub: true };
-        gsap.to("[data-hero-content]", {
-          yPercent: -14,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: { ...scrub, end: "bottom 25%" },
-        });
-        gsap.to('[data-parallax="envelope"]', { y: 90, rotate: -2, ease: "none", scrollTrigger: scrub });
-        gsap.to('[data-parallax="card"]', { y: -70, rotate: 3, ease: "none", scrollTrigger: scrub });
-        gsap.to('[data-parallax="seal"]', { y: 18, rotate: 28, ease: "none", scrollTrigger: scrub });
-        gsap.to('[data-parallax="ring"]', { y: -120, rotate: 40, ease: "none", scrollTrigger: scrub });
-      },
-      el,
-    );
+      mm = gsap.matchMedia();
+      mm.add(
+        MOTION_OK,
+        () => {
+          const scrub = {
+            trigger: el,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          };
+          gsap.to("[data-hero-content]", {
+            yPercent: -14,
+            opacity: 0,
+            ease: "none",
+            scrollTrigger: { ...scrub, end: "bottom 25%" },
+          });
+          gsap.to('[data-parallax="envelope"]', {
+            y: 90,
+            rotate: -2,
+            ease: "none",
+            scrollTrigger: scrub,
+          });
+          gsap.to('[data-parallax="card"]', {
+            y: -70,
+            rotate: 3,
+            ease: "none",
+            scrollTrigger: scrub,
+          });
+          gsap.to('[data-parallax="seal"]', {
+            y: 18,
+            rotate: 28,
+            ease: "none",
+            scrollTrigger: scrub,
+          });
+          gsap.to('[data-parallax="ring"]', {
+            y: -120,
+            rotate: 40,
+            ease: "none",
+            scrollTrigger: scrub,
+          });
+        },
+        el,
+      );
     }, 600);
 
     return () => {
@@ -90,11 +142,22 @@ export default function Hero() {
         data-parallax="ring"
         aria-hidden
         className="pointer-events-none absolute top-[12%] -left-[18vw] -z-10 aspect-square w-[46vw] min-w-[320px] rounded-full border border-rosa/20"
-      />
+      >
+        {/* Punto que recorre el anillo */}
+        <span className="orbit-slow absolute inset-0">
+          <span className="absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rosa/80" />
+        </span>
+      </div>
 
-      <div data-hero-content className="mx-auto grid w-full max-w-[1400px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12">
+      <div
+        data-hero-content
+        className="mx-auto grid w-full max-w-[1400px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12"
+      >
         <div className="lg:col-span-7">
-          <p data-hero-reveal="script" className="font-script text-[clamp(2.1rem,4.2vw,3.4rem)] leading-none text-rosa">
+          <p
+            data-hero-reveal="script"
+            className="font-script text-[clamp(2.1rem,4.2vw,3.4rem)] leading-none text-rosa"
+          >
             {brand.tagline}
           </p>
 
@@ -106,7 +169,10 @@ export default function Hero() {
             <span aria-hidden>
               {words.map((w, i) => (
                 <span key={i} className="mask-line">
-                  <span data-hero-word className={w.italic ? "italic text-rosa" : undefined}>
+                  <span
+                    data-hero-word
+                    className={w.italic ? "italic text-rosa" : undefined}
+                  >
                     {w.text}
                   </span>
                   {i < words.length - 1 ? " " : null}
@@ -138,7 +204,9 @@ export default function Hero() {
 
         <div className="flex justify-center lg:col-span-5 lg:justify-end">
           <div data-hero-reveal="art">
-            <Envelope />
+            <div className="float-slow">
+              <Envelope />
+            </div>
           </div>
         </div>
       </div>
@@ -155,7 +223,10 @@ export default function Hero() {
         <p className="eyebrow hidden sm:block">{ui.heroMeta}</p>
         <p className="eyebrow flex items-center gap-3">
           {ui.scrollCue}
-          <span aria-hidden className="relative block h-8 w-px overflow-hidden bg-crema/20">
+          <span
+            aria-hidden
+            className="relative block h-8 w-px overflow-hidden bg-crema/20"
+          >
             <span className="absolute inset-0 animate-[scrollcue_2.2s_var(--ease-leame)_infinite] bg-rosa" />
           </span>
         </p>

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import RevealText from "./RevealText";
+import RotatingWord from "./RotatingWord";
 import SectionLabel from "./SectionLabel";
 import { useScrollReveal } from "./useScrollReveal";
 import { services, servicesSection, ui } from "@/content/site";
@@ -22,21 +23,39 @@ export default function Services() {
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <SectionLabel index="I" label={servicesSection.label} className="text-vino" />
+            <SectionLabel
+              index="I"
+              label={servicesSection.label}
+              className="text-vino"
+            />
             <RevealText
               id="servicios-title"
               text={servicesSection.title}
+              srText={`${servicesSection.title} ${servicesSection.rotating[0]}`}
+              after={
+                <RotatingWord
+                  words={servicesSection.rotating}
+                  className="italic"
+                />
+              }
               className="mt-6 font-display text-[clamp(2.4rem,6vw,5.6rem)] leading-[1.02] font-normal tracking-[-0.015em] text-vino"
             />
           </div>
-          <p data-reveal className="max-w-sm text-[1.02rem] leading-relaxed text-tinta/75 lg:col-span-4 lg:justify-self-end">
+          <p
+            data-reveal
+            className="max-w-sm text-[1.02rem] leading-relaxed text-tinta/75 lg:col-span-4 lg:justify-self-end"
+          >
             {servicesSection.intro}
           </p>
         </div>
 
         <ol className="mt-16 border-b border-tinta/15 md:mt-24">
           {services.map((s, i) => (
-            <li key={s.title} data-reveal className="group relative isolate border-t border-tinta/15">
+            <li
+              key={s.title}
+              data-reveal
+              className="group relative isolate border-t border-tinta/15"
+            >
               {/* Al pasar: un velo vino muy tenue entra desde la izquierda */}
               <span
                 aria-hidden
@@ -54,11 +73,22 @@ export default function Services() {
                 </h3>
 
                 <div className="col-start-2 lg:col-span-4 lg:col-start-auto">
-                  <p className="max-w-md leading-relaxed text-tinta/80">{s.description}</p>
-                  <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5" aria-label={`${ui.serviceIncludes}: ${s.title}`}>
+                  <p className="max-w-md leading-relaxed text-tinta/80">
+                    {s.description}
+                  </p>
+                  <ul
+                    className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5"
+                    aria-label={`${ui.serviceIncludes}: ${s.title}`}
+                  >
                     {s.includes.map((item) => (
-                      <li key={item} className="eyebrow flex items-center gap-2 text-xs text-tinta/70">
-                        <span aria-hidden className="size-1 rounded-full bg-vino/50" />
+                      <li
+                        key={item}
+                        className="eyebrow flex items-center gap-2 text-xs text-tinta/70"
+                      >
+                        <span
+                          aria-hidden
+                          className="size-1 rounded-full bg-vino/50"
+                        />
                         {item}
                       </li>
                     ))}
@@ -73,8 +103,17 @@ export default function Services() {
                     className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-sm font-medium tracking-[0.04em] text-vino transition-opacity duration-500 ease-leame lg:opacity-70 lg:group-hover:opacity-100 lg:focus:opacity-100"
                   >
                     {servicesSection.cta}
-                    <svg aria-hidden viewBox="0 0 20 10" className="h-2.5 w-5 transition-transform duration-500 ease-leame group-hover:translate-x-1">
-                      <path d="M0 5h18M14 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 20 10"
+                      className="h-2.5 w-5 transition-transform duration-500 ease-leame group-hover:translate-x-1"
+                    >
+                      <path
+                        d="M0 5h18M14 1l4 4-4 4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                      />
                     </svg>
                   </a>
                 </div>

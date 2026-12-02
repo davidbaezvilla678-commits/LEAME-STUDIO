@@ -183,6 +183,24 @@
   }
 }
 
+/* Hero vivo: el sobre flota y un punto rosa recorre el anillo.
+   Solo transform; con "reducir movimiento" no corre. */
+@keyframes float {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(0, -12px, 0) rotate(0.8deg); }
+}
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float-slow {
+    animation: float 4.8s ease-in-out infinite alternate;
+  }
+  .orbit-slow {
+    animation: orbit 48s linear infinite;
+  }
+}
+
 @keyframes scrollcue {
   0% { transform: translateY(-100%); }
   60%, 100% { transform: translateY(100%); }
