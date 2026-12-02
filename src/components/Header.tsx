@@ -16,14 +16,55 @@ import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 export default function Header() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const progress = useRef<HTMLSpanElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 48);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setSolid(y > 48);
+      // Hilo de progreso de lectura: solo transform (sin relayout).
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress.current)
+        progress.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Sección actual: se marca en la navegación (aria-current).
+  // Se observa una franja en el centro de la pantalla.
+  useEffect(() => {
+    const sections = nav
+      .map((item) => document.querySelector<HTMLElement>(item.href))
+      .filter((el): el is HTMLElement => !!el);
+    if (!sections.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(`#${e.target.id}`);
+          // De vuelta en el inicio (la primera sección quedó abajo): nada activo.
+          else if (e.target === sections[0] && e.boundingClientRect.top > 0)
+            setActive(null);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   /** Cierra el menú. `restoreFocus` devuelve el foco al botón "Menú". */
@@ -52,7 +93,11 @@ export default function Header() {
       // Mismo orden que el DOM: botón "Cerrar" primero, luego el panel.
       const items = [
         ...(menuButton.current ? [menuButton.current] : []),
-        ...Array.from(panel.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")),
+        ...Array.from(
+          panel.current.querySelectorAll<HTMLElement>(
+            "a[href], button:not([disabled])",
+          ),
+        ),
       ];
       if (!items.length) return;
       const first = items[0];
@@ -73,7 +118,11 @@ export default function Header() {
     document.addEventListener("keydown", onKey);
     mq.addEventListener("change", onResize);
     // Primer elemento enfocado al abrir.
-    requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("a[href]")?.focus({ preventScroll: true }));
+    requestAnimationFrame(() =>
+      panel.current
+        ?.querySelector<HTMLElement>("a[href]")
+        ?.focus({ preventScroll: true }),
+    );
     return () => {
       document.removeEventListener("keydown", onKey);
       mq.removeEventListener("change", onResize);
@@ -101,6 +150,18 @@ export default function Header() {
               light ? "opacity-100" : "opacity-0"
             }`}
           />
+          {/* Progreso de lectura: un hilo rosa en la base de la barra */}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-6 bottom-0 h-px overflow-hidden transition-opacity duration-500 ease-leame ${
+              light && !open ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <span
+              ref={progress}
+              className="absolute inset-0 origin-left scale-x-0 bg-rosa"
+            />
+          </span>
           <a
             href="#inicio"
             onClick={() => open && close(false)}
@@ -116,6 +177,7 @@ export default function Header() {
                 <li key={item.href}>
                   <a
                     href={item.href}
+                    aria-current={active === item.href ? "location" : undefined}
                     className={`group relative inline-flex min-h-11 items-center px-2 text-sm tracking-[0.04em] transition-colors duration-300 ${
                       light ? "text-tinta" : "text-crema"
                     }`}
@@ -123,7 +185,11 @@ export default function Header() {
                     {item.label}
                     <span
                       aria-hidden
-                      className="absolute right-2 bottom-2 left-2 h-px origin-left scale-x-0 bg-rosa transition-transform duration-500 ease-leame group-hover:scale-x-100"
+                      className={`absolute right-2 bottom-2 left-2 h-px bg-rosa transition-transform duration-500 ease-leame ${
+                        active === item.href
+                          ? "scale-x-100"
+                          : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100"
+                      }`}
                     />
                   </a>
                 </li>
@@ -206,7 +272,11 @@ export default function Header() {
                       key={item.href}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, ease: EASE, delay: 0.05 + i * 0.05 }}
+                      transition={{
+                        duration: 0.45,
+                        ease: EASE,
+                        delay: 0.05 + i * 0.05,
+                      }}
                       className="border-b border-tinta/10 last:border-0"
                     >
                       <a
@@ -215,7 +285,10 @@ export default function Header() {
                         className="flex min-h-14 items-center justify-between font-display text-[2rem] leading-none text-vino"
                       >
                         {item.label}
-                        <span aria-hidden className="font-display text-base text-vino/60 italic">
+                        <span
+                          aria-hidden
+                          className="font-display text-base text-vino/60 italic"
+                        >
                           {["I", "II", "III", "IV"][i]}
                         </span>
                       </a>

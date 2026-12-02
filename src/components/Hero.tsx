@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { animate, stagger } from "framer-motion";
 import Button from "./Button";
 import Envelope from "./Envelope";
+import LocalTime from "./LocalTime";
 import { brand, contact, hero, ui } from "@/content/site";
 import { getGsap, MOTION_OK } from "@/lib/gsap";
 import { EASE, prefersReducedMotion, requestQuote, useIsoLayoutEffect } from "@/lib/motion";
@@ -146,7 +147,11 @@ export default function Hero() {
         data-hero-reveal="meta"
         className="mx-auto mt-14 flex w-full max-w-[1400px] items-end justify-between px-5 text-crema/70 sm:px-8 lg:absolute lg:inset-x-0 lg:bottom-8 lg:mt-0 lg:px-12"
       >
-        <p className="eyebrow">{contact.city}</p>
+        <p className="eyebrow flex items-center gap-3">
+          {contact.city}
+          <span aria-hidden className="size-1 rounded-full bg-rosa" />
+          <LocalTime />
+        </p>
         <p className="eyebrow hidden sm:block">{ui.heroMeta}</p>
         <p className="eyebrow flex items-center gap-3">
           {ui.scrollCue}

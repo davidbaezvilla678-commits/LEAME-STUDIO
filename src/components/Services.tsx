@@ -36,9 +36,14 @@ export default function Services() {
 
         <ol className="mt-16 border-b border-tinta/15 md:mt-24">
           {services.map((s, i) => (
-            <li key={s.title} data-reveal className="group relative border-t border-tinta/15">
+            <li key={s.title} data-reveal className="group relative isolate border-t border-tinta/15">
+              {/* Al pasar: un velo vino muy tenue entra desde la izquierda */}
+              <span
+                aria-hidden
+                className="absolute inset-0 -z-10 hidden origin-left scale-x-0 bg-vino/[0.035] transition-transform duration-700 ease-leame group-hover:scale-x-100 lg:block"
+              />
               <div className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-5 py-9 lg:grid-cols-12 lg:items-baseline lg:gap-x-8 lg:py-12">
-                <span className="font-display text-lg text-vino/80 italic lg:col-span-1">
+                <span className="font-display text-lg text-vino/80 italic tabular-nums transition-transform duration-700 ease-leame lg:col-span-1 lg:group-hover:translate-x-3">
                   {String(i + 1).padStart(2, "0")}
                 </span>
 

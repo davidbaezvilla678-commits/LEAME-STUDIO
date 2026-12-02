@@ -38,12 +38,13 @@ Si el proyecto está conectado a Vercel con GitHub, cada cambio que subas se pub
 | Correo (hoy es el placeholder `hola@ejemplo.com`) | `const email = …` (arriba del archivo) |
 | Usuario de Instagram                   | `const instagram = …`       |
 | Ciudad                                 | `const city = …`            |
+| Zona horaria del reloj "hora local" (inicio y pie) | `contact.timeZone` (hoy `America/Mexico_City`) |
 | Título, subtítulo y botones del inicio | `hero`                      |
 | Servicios (nombre, descripción, qué incluye) | `services`            |
 | Los cuatro pasos de "Cómo trabajamos"  | `process`                   |
 | Palabras de la cinta en movimiento     | `marquee`                   |
 | Textos de la sección final             | `contactSection`            |
-| Línea corta del pie ("Read the brand. Think LÉAME.") | `brand.slogan` |
+| Eslogan del pie ("Read the brand. Think LÉAME.") | `brand.slogan` (el `\n` lo parte en dos líneas) |
 | Línea en script de "Conversemos"       | `chatSection.script`        |
 | Respuestas del chat                    | `chat`                      |
 | Botones y textos pequeños (menú, "Desliza", "Pausar", pie…) | `ui` |

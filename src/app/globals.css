@@ -107,6 +107,38 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* Subrayado que se dibuja de izquierda a derecha y sale por la derecha.
+     Solo anima transform. Va en un <span> dentro del enlace. */
+  .link-draw {
+    position: relative;
+    display: inline-block;
+  }
+  .link-draw::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.15em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease-leame);
+  }
+  .link-draw--rest::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.15em;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  :is(a, button):hover > .link-draw::after,
+  :is(a, button):focus-visible > .link-draw::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
   .mask-line {
     display: inline-block;
     overflow: hidden;

@@ -25,6 +25,8 @@ export const contact = {
   instagram,
   instagramUrl: `https://www.instagram.com/${instagram}/`,
   city,
+  // Zona horaria de la ciudad: se usa para el reloj "hora local".
+  timeZone: "America/Mexico_City",
 };
 
 /* ── Marca ────────────────────────────────────────────────── */
@@ -34,7 +36,7 @@ export const brand = {
   tagline: "Every brand has a story",
   // Línea corta del pie, bajo el logo. PENDIENTE: que la dueña la confirme.
   // Lo que va entre *asteriscos* sale en cursiva rosa.
-  slogan: "Read the brand. *Think LÉAME.*",
+  slogan: "Read the brand.\n*Think LÉAME.*",
 };
 
 /* ── Inicio (hero) ────────────────────────────────────────── */
@@ -64,6 +66,10 @@ export const ui = {
   instagramLabel: "Instagram",
   studioLabel: "Estudio",
   backToTop: "Volver arriba",
+  localTime: "Hora local", // lectores de pantalla: "Hora local en Querétaro: 14:32"
+  footerNav: "Secciones",
+  footerContact: "Contacto",
+  emailLabel: "Correo",
 };
 
 /* ── Navegación ───────────────────────────────────────────── */
