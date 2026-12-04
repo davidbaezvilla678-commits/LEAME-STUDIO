@@ -1,14 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import { marquee, ui } from "@/content/site";
+import { useRef } from "react";
+import { marquee } from "@/content/site";
+import { getGsap, MOTION_OK } from "@/lib/gsap";
+import { useIsoLayoutEffect } from "@/lib/motion";
+import { whenIdle } from "@/lib/idle";
 
 /**
- * Cinta lenta con los servicios. Se pausa con el botón (teclado y táctil),
- * al pasar el cursor, y queda quieta con "reducir movimiento".
+ * Cinta con los servicios, siempre en movimiento.
+ * Reacciona al scroll: acelera cuando bajas rápido y cambia de sentido
+ * cuando subes. Fuera de pantalla se detiene para no gastar batería.
+ * Con "reducir movimiento" queda quieta.
  */
 export default function Marquee() {
-  const [paused, setPaused] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useIsoLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const { gsap, ScrollTrigger } = getGsap();
+    let mm: ReturnType<typeof gsap.matchMedia> | undefined;
+    const cancel = whenIdle(() => {
+      mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const track = el.querySelector("[data-marquee-track]");
+        // Una vuelta completa (la mitad de la pista, que está duplicada) en 40 s.
+        const loop = gsap.fromTo(
+          track,
+          { xPercent: 0 },
+          { xPercent: -50, ease: "none", duration: 40, repeat: -1 },
+        );
+        loop.totalTime(loop.duration() * 200); // margen para poder ir hacia atrás
+        let direction = 1;
+        const settle = gsap.quickTo(loop, "timeScale", {
+          duration: 1.2,
+          ease: "power3.out",
+        });
+
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top bottom",
+          end: "bottom top",
+          onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+          onUpdate: (self) => {
+            const v = self.getVelocity(); // px por segundo
+            if (v !== 0) direction = v > 0 ? 1 : -1;
+            const boost = Math.min(5, 1 + Math.abs(v) / 400);
+            loop.timeScale(boost * direction);
+            settle(direction); // y vuelve suave a la velocidad normal
+          },
+        });
+      });
+    }, 400);
+    return () => {
+      cancel();
+      mm?.revert();
+    };
+  }, []);
 
   const row = (
     <ul className="flex shrink-0 items-center">
@@ -25,35 +73,20 @@ export default function Marquee() {
   );
 
   return (
-    <div className="on-dark relative z-[1] overflow-hidden bg-vino text-crema">
+    <div
+      ref={root}
+      className="on-dark relative z-[1] overflow-hidden bg-vino text-crema"
+    >
       <p className="sr-only">Servicios: {marquee.join(", ")}.</p>
-      <div className="py-8 md:py-12">
+      <div className="py-10 md:py-14">
         <div
           aria-hidden
-          className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"
-          style={paused ? { animationPlayState: "paused" } : undefined}
+          data-marquee-track
+          className="flex w-max will-change-transform"
         >
           {row}
           {row}
         </div>
-      </div>
-      <div className="flex justify-end border-t border-crema/10 px-3 sm:px-5 motion-reduce:hidden">
-        <button
-          type="button"
-          aria-pressed={paused}
-          aria-label={ui.marqueeLabel}
-          onClick={() => setPaused((p) => !p)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs font-medium tracking-[0.18em] text-crema/80 uppercase transition-colors duration-300 hover:text-crema active:scale-[0.97]"
-        >
-          <svg aria-hidden viewBox="0 0 12 12" className="size-3">
-            {paused ? (
-              <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
-            ) : (
-              <path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor" />
-            )}
-          </svg>
-          <span aria-hidden>{paused ? ui.marqueePlay : ui.marqueePause}</span>
-        </button>
       </div>
     </div>
   );

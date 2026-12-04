@@ -10,7 +10,11 @@ const bodoni = Bodoni_Moda({
   variable: "--font-bodoni",
   display: "swap",
 });
-const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
+const jost = Jost({
+  subsets: ["latin"],
+  variable: "--font-jost",
+  display: "swap",
+});
 const pinyon = Pinyon_Script({
   subsets: ["latin"],
   weight: "400",
@@ -26,7 +30,8 @@ export const metadata: Metadata = {
     "Estudio creativo en Querétaro. Branding, marketing, social media, content creation y dirección creativa para marcas que quieren verse como lo que son.",
   openGraph: {
     title: "LÉAME Creative Studio",
-    description: "Every brand has a story. Branding, marketing y contenido en Querétaro, México.",
+    description:
+      "Every brand has a story. Branding, marketing y contenido en Querétaro, México.",
     locale: "es_MX",
     type: "website",
   },
@@ -45,7 +50,11 @@ export const viewport: Viewport = {
  */
 const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!window.__leameReady){d.classList.remove('js')}},3000)})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="es-MX"

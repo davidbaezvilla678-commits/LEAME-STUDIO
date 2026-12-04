@@ -29,4 +29,5 @@ export function splitWords(input: string): Word[] {
   return words;
 }
 
-export const plain = (input: string) => input.replace(/\*/g, "").replace(/\s*\n\s*/g, " ");
+export const plain = (input: string) =>
+  input.replace(/\*/g, "").replace(/\s*\n\s*/g, " ");

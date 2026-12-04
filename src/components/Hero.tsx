@@ -258,15 +258,6 @@ export default function Hero() {
           <LocalTime />
         </p>
         <p className="eyebrow hidden sm:block">{ui.heroMeta}</p>
-        <p className="eyebrow flex items-center gap-3">
-          {ui.scrollCue}
-          <span
-            aria-hidden
-            className="relative block h-8 w-px overflow-hidden bg-crema/20"
-          >
-            <span className="absolute inset-0 animate-[scrollcue_2.2s_var(--ease-leame)_infinite] bg-rosa" />
-          </span>
-        </p>
       </div>
     </section>
   );

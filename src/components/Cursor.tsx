@@ -18,7 +18,9 @@ export default function Cursor() {
   const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
 
   useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const mq = window.matchMedia(
+      "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
     const update = () => setEnabled(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -58,7 +60,10 @@ export default function Cursor() {
     >
       <motion.div
         className="-ml-4 -mt-4 size-8 rounded-full border border-rosa"
-        animate={{ scale: hover ? 1.6 : 1, opacity: visible ? (hover ? 0.9 : 0.6) : 0 }}
+        animate={{
+          scale: hover ? 1.6 : 1,
+          opacity: visible ? (hover ? 0.9 : 0.6) : 0,
+        }}
         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
       />
     </motion.div>

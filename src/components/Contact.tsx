@@ -64,7 +64,12 @@ export default function Contact() {
           </div>
 
           {/* Fila 2: correo grande y datos */}
-          <div className="mt-16 grid gap-10 border-t border-tinta/15 pt-10 lg:mt-24 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <div className="relative mt-16 grid gap-10 pt-10 lg:mt-24 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <span
+              aria-hidden
+              data-draw
+              className="absolute inset-x-0 top-0 h-px bg-tinta/15"
+            />
             <div className="lg:col-span-8">
               <p data-reveal className="eyebrow text-tinta/70">
                 {ui.emailLabel}

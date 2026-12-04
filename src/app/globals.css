@@ -9,30 +9,34 @@
   /* Sin la paleta por defecto de Tailwind: solo colores de marca. */
   --color-*: initial;
 
-  --color-vino: #4a1a1c;          /* principal */
+  --color-vino: #4a1a1c; /* principal */
   --color-vino-profundo: #35100f; /* fondos oscuros */
-  --color-crema: #f1ebe3;         /* fondo claro */
-  --color-papel: #fbf8f4;         /* superficies */
-  --color-rosa: #d6a59f;          /* acento (solo sobre fondos oscuros para texto) */
-  --color-tinta: #2b1514;         /* texto */
+  --color-crema: #f1ebe3; /* fondo claro */
+  --color-papel: #fbf8f4; /* superficies */
+  --color-rosa: #d6a59f; /* acento (solo sobre fondos oscuros para texto) */
+  --color-tinta: #2b1514; /* texto */
 
   --ease-leame: cubic-bezier(0.23, 1, 0.32, 1);
 
-  --animate-marquee: marquee 60s linear infinite;
   --animate-typing: typing 1.1s var(--ease-leame) infinite;
 
-  @keyframes marquee {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
-  }
   @keyframes typing {
-    0%, 70%, 100% { opacity: 0.3; transform: translateY(0); }
-    35%           { opacity: 1;   transform: translateY(-3px); }
+    0%,
+    70%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    35% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
   }
 }
 
 @theme inline {
-  --font-display: var(--font-bodoni), "Bodoni 72", "Didot", "Times New Roman", serif;
+  --font-display:
+    var(--font-bodoni), "Bodoni 72", "Didot", "Times New Roman", serif;
   --font-script: var(--font-pinyon), "Snell Roundhand", cursive;
   --font-sans: var(--font-jost), "Futura", system-ui, sans-serif;
 }
@@ -186,11 +190,17 @@
 /* Hero vivo: el sobre flota y un punto rosa recorre el anillo.
    Solo transform; con "reducir movimiento" no corre. */
 @keyframes float {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to   { transform: translate3d(0, -12px, 0) rotate(0.8deg); }
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(0, -12px, 0) rotate(0.8deg);
+  }
 }
 @keyframes orbit {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .float-slow {
@@ -199,11 +209,6 @@
   .orbit-slow {
     animation: orbit 48s linear infinite;
   }
-}
-
-@keyframes scrollcue {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(100%); }
 }
 
 /* Lenis */

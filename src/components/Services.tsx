@@ -51,11 +51,13 @@ export default function Services() {
 
         <ol className="mt-16 border-b border-tinta/15 md:mt-24">
           {services.map((s, i) => (
-            <li
-              key={s.title}
-              data-reveal
-              className="group relative isolate border-t border-tinta/15"
-            >
+            <li key={s.title} data-reveal className="group relative isolate">
+              {/* Línea superior que se dibuja al entrar */}
+              <span
+                aria-hidden
+                data-draw
+                className="absolute inset-x-0 top-0 h-px bg-tinta/15"
+              />
               {/* Al pasar: un velo vino muy tenue entra desde la izquierda */}
               <span
                 aria-hidden

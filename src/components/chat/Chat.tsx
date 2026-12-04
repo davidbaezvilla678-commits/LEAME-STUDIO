@@ -26,23 +26,40 @@ type Mode =
       confirmRestart?: { service?: string };
     };
 
-type Chip = { key: string; label: string; onSelect: () => void; subtle?: boolean };
+type Chip = {
+  key: string;
+  label: string;
+  onSelect: () => void;
+  subtle?: boolean;
+};
 
 const steps = chat.quote.steps;
 const intents = chat.intents as ChatIntent[];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function nextStep(answers: Record<string, string>, from: number) {
-  for (let i = from; i < steps.length; i++) if (!answers[steps[i].key]) return i;
+  for (let i = from; i < steps.length; i++)
+    if (!answers[steps[i].key]) return i;
   return -1;
 }
 
 function buildSummary(answers: Record<string, string>) {
-  return [chat.quote.summaryHeader, "", ...steps.map((s) => `• ${s.label}: ${answers[s.key] ?? "—"}`)].join("\n");
+  return [
+    chat.quote.summaryHeader,
+    "",
+    ...steps.map((s) => `• ${s.label}: ${answers[s.key] ?? "—"}`),
+  ].join("\n");
 }
 
 /** Orden visual de los botones rápidos (el orden de `intents` es para las palabras clave). */
-const quickOrder = ["que-hacen", "servicios", "proceso", "tiempos", "contacto", "cotizar"];
+const quickOrder = [
+  "que-hacen",
+  "servicios",
+  "proceso",
+  "tiempos",
+  "contacto",
+  "cotizar",
+];
 const order = (id: string) => {
   const i = quickOrder.indexOf(id);
   return i === -1 ? 99 : i;
@@ -50,7 +67,9 @@ const order = (id: string) => {
 
 export default function Chat() {
   const reduce = useReducedMotion();
-  const [messages, setMessages] = useState<Msg[]>([{ id: 0, from: "bot", text: chat.greeting }]);
+  const [messages, setMessages] = useState<Msg[]>([
+    { id: 0, from: "bot", text: chat.greeting },
+  ]);
   const [typing, setTyping] = useState(false);
   const [mode, setModeState] = useState<Mode>({ kind: "idle" });
   const [input, setInput] = useState("");
@@ -101,10 +120,14 @@ export default function Chat() {
 
   const startQuote = useCallback(
     (service?: string) => {
-      const answers: Record<string, string> = service ? { servicio: service } : {};
+      const answers: Record<string, string> = service
+        ? { servicio: service }
+        : {};
       const first = nextStep(answers, 0);
       setMode({ kind: "quote", step: first, answers });
-      botSay({ text: service ? chat.quote.startWithService(service) : chat.quote.start });
+      botSay({
+        text: service ? chat.quote.startWithService(service) : chat.quote.start,
+      });
       botSay({ text: steps[first].question });
     },
     [botSay],
@@ -153,7 +176,10 @@ export default function Chat() {
         const next = nextStep(answers, m.step + 1);
         if (next === -1) {
           setMode({ kind: "idle" });
-          botSay({ text: chat.quote.summaryIntro, summary: buildSummary(answers) });
+          botSay({
+            text: chat.quote.summaryIntro,
+            summary: buildSummary(answers),
+          });
           botSay({
             text: chat.quote.sendHint,
             links: [
@@ -168,9 +194,15 @@ export default function Chat() {
         return;
       }
 
-      const intent = intents.find((it) => it.keywords.some((k) => matchesKeyword(n, k)));
+      const intent = intents.find((it) =>
+        it.keywords.some((k) => matchesKeyword(n, k)),
+      );
       if (intent) answerIntent(intent);
-      else botSay({ text: chat.fallback.text, action: { label: chat.fallback.cta } });
+      else
+        botSay({
+          text: chat.fallback.text,
+          action: { label: chat.fallback.cta },
+        });
     },
     [answerIntent, botSay, push],
   );
@@ -206,7 +238,10 @@ export default function Chat() {
       return;
     }
     const el = logRef.current;
-    el?.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    el?.scrollTo({
+      top: el.scrollHeight,
+      behavior: reduce ? "auto" : "smooth",
+    });
   }, [messages, typing, mode, reduce]);
 
   const onSubmit = (e: FormEvent) => {
@@ -230,7 +265,10 @@ export default function Chat() {
       ta.remove();
     }
     setCopied(id);
-    setTimeout(() => alive.current && setCopied((c) => (c === id ? null : c)), 2600);
+    setTimeout(
+      () => alive.current && setCopied((c) => (c === id ? null : c)),
+      2600,
+    );
   };
 
   /* ── Botones rápidos según el momento de la conversación ── */
@@ -255,7 +293,9 @@ export default function Chat() {
             if (m.kind !== "quote") return;
             push({ from: "user", text: chat.quote.restartNo });
             setMode({ kind: "quote", step: m.step, answers: m.answers });
-            botSay({ text: `${chat.quote.resumeText} ${steps[m.step].question}` });
+            botSay({
+              text: `${chat.quote.resumeText} ${steps[m.step].question}`,
+            });
           },
         },
       ];
@@ -264,7 +304,11 @@ export default function Chat() {
       const step = steps[mode.step];
       const options = "options" in step ? (step.options as string[]) : [];
       return [
-        ...options.map((opt) => ({ key: opt, label: opt, onSelect: () => handleText(opt) })),
+        ...options.map((opt) => ({
+          key: opt,
+          label: opt,
+          onSelect: () => handleText(opt),
+        })),
         {
           key: "cancel",
           label: chat.quote.cancelLabel,
@@ -293,7 +337,10 @@ export default function Chat() {
     <div className="on-light flex flex-col overflow-hidden rounded-[22px] bg-papel text-tinta shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)]">
       {/* Cabecera del panel */}
       <div className="flex items-center gap-3 border-b border-tinta/10 px-5 py-4 sm:px-6">
-        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-vino font-display text-lg text-rosa italic">
+        <span
+          aria-hidden
+          className="grid size-10 place-items-center rounded-full bg-vino font-display text-lg text-rosa italic"
+        >
           L
         </span>
         <div className="leading-tight">
@@ -311,99 +358,134 @@ export default function Chat() {
         data-lenis-prevent
         className="max-h-[min(60svh,520px)] min-h-[240px] overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
       >
-        <div role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con LÉAME">
-        <ol className="flex flex-col gap-3">
-          {messages.map((m) => (
-            <motion.li
-              key={m.id}
-              initial={m.id === 0 ? false : enter}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}
-            >
-              {m.from === "user" ? (
-                <p className="max-w-[85%] rounded-2xl rounded-tr-md bg-vino px-4 py-2.5 text-[0.95rem] leading-relaxed text-crema">
-                  <span className="sr-only">Tú: </span>
-                  {m.text}
-                </p>
-              ) : (
-                <div
-                  className={`rounded-2xl rounded-tl-md bg-crema px-4 py-3 text-[0.95rem] leading-relaxed ${
-                    m.summary ? "w-full max-w-[94%]" : "max-w-[85%]"
-                  }`}
-                >
-                  <span className="sr-only">LÉAME: </span>
-                  <p>{m.text}</p>
-                  {m.list && (
-                    <ul className="mt-2 space-y-1.5">
-                      {m.list.map((item) => (
-                        <li key={item} className="flex gap-2">
-                          <span aria-hidden className="mt-[0.6em] size-1 shrink-0 rounded-full bg-vino/60" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {m.links && (
-                    <p className="mt-1 flex flex-wrap gap-x-4">
-                      {m.links.map((l) => (
-                        <a
-                          key={l.href}
-                          href={l.href}
-                          {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                          className="inline-flex min-h-11 items-center font-medium text-vino underline decoration-vino/30 underline-offset-4 transition-colors hover:decoration-vino"
-                        >
-                          {l.label}
-                        </a>
-                      ))}
-                    </p>
-                  )}
-                  {m.action && (
-                    <button
-                      type="button"
-                      onClick={() => onFallbackAction(m.action!.label)}
-                      className="mt-3 min-h-11 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-200 ease-leame active:scale-[0.97]"
-                    >
-                      {m.action.label}
-                    </button>
-                  )}
-                  {m.summary && (
-                    <div className="mt-3">
-                      <pre className="rounded-xl border border-tinta/10 bg-papel p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-tinta">
-                        {m.summary}
-                      </pre>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => copy(m.id, m.summary!)}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-200 ease-leame active:scale-[0.97]"
-                        >
-                          <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">
-                            {copied === m.id ? (
-                              <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                            ) : (
-                              <>
-                                <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                                <path d="M3 10.5V3.8C3 3.3 3.3 3 3.8 3h6.7" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                              </>
-                            )}
-                          </svg>
-                          {copied === m.id ? chat.quote.copiedLabel : chat.quote.copyLabel}
-                        </button>
-                        <a
-                          href={`mailto:${contact.email}?subject=${encodeURIComponent("Cotización")}&body=${encodeURIComponent(m.summary)}`}
-                          className="inline-flex min-h-11 items-center rounded-full border border-vino/35 px-5 text-sm font-medium text-vino transition-[transform,border-color] duration-200 ease-leame hover:border-vino active:scale-[0.97]"
-                        >
-                          {chat.quote.emailLabel}
-                        </a>
+        <div
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-label="Conversación con LÉAME"
+        >
+          <ol className="flex flex-col gap-3">
+            {messages.map((m) => (
+              <motion.li
+                key={m.id}
+                initial={m.id === 0 ? false : enter}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.45, ease: EASE }}
+                className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}
+              >
+                {m.from === "user" ? (
+                  <p className="max-w-[85%] rounded-2xl rounded-tr-md bg-vino px-4 py-2.5 text-[0.95rem] leading-relaxed text-crema">
+                    <span className="sr-only">Tú: </span>
+                    {m.text}
+                  </p>
+                ) : (
+                  <div
+                    className={`rounded-2xl rounded-tl-md bg-crema px-4 py-3 text-[0.95rem] leading-relaxed ${
+                      m.summary ? "w-full max-w-[94%]" : "max-w-[85%]"
+                    }`}
+                  >
+                    <span className="sr-only">LÉAME: </span>
+                    <p>{m.text}</p>
+                    {m.list && (
+                      <ul className="mt-2 space-y-1.5">
+                        {m.list.map((item) => (
+                          <li key={item} className="flex gap-2">
+                            <span
+                              aria-hidden
+                              className="mt-[0.6em] size-1 shrink-0 rounded-full bg-vino/60"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {m.links && (
+                      <p className="mt-1 flex flex-wrap gap-x-4">
+                        {m.links.map((l) => (
+                          <a
+                            key={l.href}
+                            href={l.href}
+                            {...(l.href.startsWith("http")
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                            className="inline-flex min-h-11 items-center font-medium text-vino underline decoration-vino/30 underline-offset-4 transition-colors hover:decoration-vino"
+                          >
+                            {l.label}
+                          </a>
+                        ))}
+                      </p>
+                    )}
+                    {m.action && (
+                      <button
+                        type="button"
+                        onClick={() => onFallbackAction(m.action!.label)}
+                        className="mt-3 min-h-11 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-200 ease-leame active:scale-[0.97]"
+                      >
+                        {m.action.label}
+                      </button>
+                    )}
+                    {m.summary && (
+                      <div className="mt-3">
+                        <pre className="rounded-xl border border-tinta/10 bg-papel p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-tinta">
+                          {m.summary}
+                        </pre>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => copy(m.id, m.summary!)}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-200 ease-leame active:scale-[0.97]"
+                          >
+                            <svg
+                              aria-hidden
+                              viewBox="0 0 16 16"
+                              className="size-3.5"
+                            >
+                              {copied === m.id ? (
+                                <path
+                                  d="M3 8.5l3 3 7-7"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                />
+                              ) : (
+                                <>
+                                  <rect
+                                    x="5"
+                                    y="5"
+                                    width="8.5"
+                                    height="8.5"
+                                    rx="1.5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.3"
+                                  />
+                                  <path
+                                    d="M3 10.5V3.8C3 3.3 3.3 3 3.8 3h6.7"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.3"
+                                  />
+                                </>
+                              )}
+                            </svg>
+                            {copied === m.id
+                              ? chat.quote.copiedLabel
+                              : chat.quote.copyLabel}
+                          </button>
+                          <a
+                            href={`mailto:${contact.email}?subject=${encodeURIComponent("Cotización")}&body=${encodeURIComponent(m.summary)}`}
+                            className="inline-flex min-h-11 items-center rounded-full border border-vino/35 px-5 text-sm font-medium text-vino transition-[transform,border-color] duration-200 ease-leame hover:border-vino active:scale-[0.97]"
+                          >
+                            {chat.quote.emailLabel}
+                          </a>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </motion.li>
-          ))}
-        </ol>
+                    )}
+                  </div>
+                )}
+              </motion.li>
+            ))}
+          </ol>
         </div>
 
         <AnimatePresence>
@@ -462,7 +544,10 @@ export default function Chat() {
       </p>
 
       {/* Texto libre */}
-      <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-tinta/10 px-4 pt-4 pb-4 sm:px-6 sm:pb-5">
+      <form
+        onSubmit={onSubmit}
+        className="flex items-center gap-2 border-t border-tinta/10 px-4 pt-4 pb-4 sm:px-6 sm:pb-5"
+      >
         <label htmlFor="chat-input" className="sr-only">
           {quoteStep ? quoteStep.question : chat.inputLabel}
         </label>
@@ -471,7 +556,9 @@ export default function Chat() {
           id="chat-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={quoteStep ? chat.quote.answerPlaceholder : chat.inputPlaceholder}
+          placeholder={
+            quoteStep ? chat.quote.answerPlaceholder : chat.inputPlaceholder
+          }
           autoComplete="off"
           enterKeyHint="send"
           maxLength={400}
@@ -484,7 +571,12 @@ export default function Chat() {
           disabled={!input.trim()}
         >
           <svg aria-hidden viewBox="0 0 20 20" className="size-4">
-            <path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path
+              d="M3 10h13M11 5l5 5-5 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
           </svg>
         </button>
       </form>

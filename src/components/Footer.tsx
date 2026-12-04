@@ -25,12 +25,14 @@ export default function Footer() {
       mm.add(
         MOTION_OK,
         () => {
+          // Cada letra sube un poco desfasada de la anterior.
           gsap.fromTo(
-            "[data-footer-mark]",
-            { yPercent: 55 },
+            "[data-footer-letter]",
+            { yPercent: 70 },
             {
               yPercent: 0,
               ease: "none",
+              stagger: 0.12,
               scrollTrigger: {
                 trigger: "[data-footer-mark-wrap]",
                 start: "top bottom",
@@ -134,7 +136,11 @@ export default function Footer() {
             data-footer-mark
             className="pt-[0.12em] text-center font-display text-[27cqw] leading-[0.8] font-medium tracking-[0.01em] whitespace-nowrap text-crema select-none"
           >
-            LÉAME
+            {Array.from(brand.name).map((letter, i) => (
+              <span key={i} data-footer-letter className="inline-block">
+                {letter}
+              </span>
+            ))}
           </p>
         </div>
 

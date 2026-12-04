@@ -22,22 +22,40 @@ export default function Conversemos() {
       <div
         aria-hidden
         className="pointer-events-none absolute -right-[20vw] -bottom-[30vw] aspect-square w-[60vw] min-w-[420px] rounded-full border border-rosa/15"
-      />
+      >
+        {/* Punto que recorre el anillo (al revés que el del inicio) */}
+        <span className="orbit-slow absolute inset-0 [animation-direction:reverse]">
+          <span className="absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rosa/70" />
+        </span>
+      </div>
       <div className="relative mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-12">
         <div className="lg:col-span-5">
-          <SectionLabel index="III" label={chatSection.label} className="text-rosa" />
+          <SectionLabel
+            index="III"
+            label={chatSection.label}
+            className="text-rosa"
+          />
           <RevealText
             id="conversemos-title"
             text={chatSection.title}
             className="mt-6 font-display text-[clamp(2.8rem,7vw,6.2rem)] leading-[1] font-normal tracking-[-0.015em]"
           />
-          <p data-reveal className="mt-4 font-script text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-rosa">
+          <p
+            data-reveal
+            className="mt-4 font-script text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-rosa"
+          >
             {chatSection.script}
           </p>
-          <p data-reveal className="mt-8 max-w-md leading-relaxed text-crema/85">
+          <p
+            data-reveal
+            className="mt-8 max-w-md leading-relaxed text-crema/85"
+          >
             {chatSection.intro}
           </p>
-          <p data-reveal className="mt-6 max-w-md text-sm leading-relaxed text-crema/70">
+          <p
+            data-reveal
+            className="mt-6 max-w-md text-sm leading-relaxed text-crema/70"
+          >
             {chatSection.note}
           </p>
         </div>

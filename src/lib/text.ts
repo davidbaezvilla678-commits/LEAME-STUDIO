@@ -1,10 +1,6 @@
 /** Minúsculas y sin acentos: "¿Cuánto CUESTA?" → "¿cuanto cuesta?" */
 export function normalize(input: string) {
-  return input
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
+  return input.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 }
 
 /** Coincidencia por inicio de palabra: "cotiz" encuentra "cotizacion". */
