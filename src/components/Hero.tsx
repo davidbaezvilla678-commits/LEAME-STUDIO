@@ -124,7 +124,7 @@ export default function Hero() {
     }
 
     /* Parallax y salida atados al scroll (GSAP) */
-    const { gsap } = getGsap();
+    const { gsap, ScrollTrigger } = getGsap();
     let mm: ReturnType<typeof gsap.matchMedia> | undefined;
     const cancel = whenIdle(() => {
       mm = gsap.matchMedia();
@@ -166,6 +166,42 @@ export default function Hero() {
             rotate: 40,
             ease: "none",
             scrollTrigger: scrub,
+          });
+        },
+        el,
+      );
+
+      /* El texto del matasellos gira siempre; acelera con el scroll y
+         cambia de sentido al subir, igual que la cinta. */
+      mm.add(
+        MOTION_OK,
+        () => {
+          const ring = el.querySelector("[data-stamp-spin]");
+          if (!ring) return;
+          const spin = gsap.to(ring, {
+            rotation: 360,
+            svgOrigin: "50 50",
+            duration: 28,
+            ease: "none",
+            repeat: -1,
+          });
+          spin.totalTime(spin.duration() * 200); // margen para girar al revés
+          let direction = 1;
+          const settle = gsap.quickTo(spin, "timeScale", {
+            duration: 1.2,
+            ease: "power3.out",
+          });
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top top",
+            end: "bottom top",
+            onToggle: (self) => (self.isActive ? spin.play() : spin.pause()),
+            onUpdate: (self) => {
+              const v = self.getVelocity();
+              if (v !== 0) direction = v > 0 ? 1 : -1;
+              spin.timeScale(Math.min(6, 1 + Math.abs(v) / 300) * direction);
+              settle(direction);
+            },
           });
         },
         el,

@@ -1,4 +1,5 @@
 import Logo from "./Logo";
+import Stamp from "./Stamp";
 import { brand, contact } from "@/content/site";
 
 /**
@@ -117,6 +118,14 @@ export default function Envelope() {
             className="fill-vino/[0.05]"
           />
         </svg>
+
+        {/* Matasellos con texto que gira (esquina inferior derecha) */}
+        <div
+          data-stamp
+          className="absolute -right-[8%] -bottom-[20%] z-[7] size-[clamp(104px,11vw,148px)] rotate-[5deg]"
+        >
+          <Stamp className="h-full w-full" />
+        </div>
 
         {/* Sello de lacre */}
         <div

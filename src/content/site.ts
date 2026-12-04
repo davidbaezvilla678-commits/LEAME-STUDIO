@@ -42,6 +42,8 @@ export const brand = {
   // Línea corta del pie, bajo el logo. PENDIENTE: que la dueña la confirme.
   // Lo que va entre *asteriscos* sale en cursiva rosa.
   slogan: "Read the brand.\n*Think LÉAME.*",
+  // Texto del sello giratorio sobre el sobre del inicio (frases de su Instagram).
+  stamp: "Ideas speak louder here · Think LÉAME ·",
 };
 
 /* ── Inicio (hero) ────────────────────────────────────────── */
