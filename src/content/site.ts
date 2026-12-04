@@ -14,6 +14,11 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+/* ── Dirección de la web ──────────────────────────────────── */
+// Cámbiala si compras un dominio propio (p. ej. "https://leamestudio.com").
+// Se usa para Google (sitemap) y para la tarjeta al compartir el enlace.
+export const siteUrl = "https://leame-studio.vercel.app";
+
 /* ── Contacto ─────────────────────────────────────────────── */
 // PLACEHOLDER: cambia el correo por el real del estudio.
 const email = "hola@ejemplo.com";

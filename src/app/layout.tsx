@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { siteUrl } from "@/content/site";
 import { Bodoni_Moda, Jost, Pinyon_Script } from "next/font/google";
 import Providers from "@/components/Providers";
 import "./globals.css";
@@ -18,6 +19,8 @@ const pinyon = Pinyon_Script({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title: "LÉAME Creative Studio · Branding y marketing en Querétaro",
   description:
     "Estudio creativo en Querétaro. Branding, marketing, social media, content creation y dirección creativa para marcas que quieren verse como lo que son.",
