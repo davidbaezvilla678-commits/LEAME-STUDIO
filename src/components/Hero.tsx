@@ -72,6 +72,43 @@ export default function Hero() {
           { duration: 0.7, ease: EASE, delay: 1.1 },
         ),
       );
+
+      /* El sobre llega cerrado, el sello se presiona, la solapa se abre
+         y la tarjeta sale. El estado final es el mismo que sin animación. */
+      const flap = el.querySelector<HTMLElement>("[data-env-flap]");
+      const card = el.querySelector<HTMLElement>("[data-env-card]");
+      const seal = el.querySelector<HTMLElement>("[data-env-seal]");
+      if (flap && card && seal) {
+        const closed = "rotateX(0deg) scaleY(1)";
+        const open = "rotateX(180deg) scaleY(0.613)";
+        flap.style.zIndex = "5"; // cerrada: por encima de la tarjeta y del bolsillo
+        flap.style.transform = closed;
+        card.style.transform = "translateY(100%)"; // escondida dentro del sobre
+
+        controls.push(
+          animate(
+            seal,
+            { transform: ["scale(1)", "scale(0.9)", "scale(1)"] },
+            { duration: 0.45, ease: EASE, delay: 1.0 },
+          ),
+        );
+        const opening = animate(
+          flap,
+          { transform: [closed, open] },
+          { duration: 0.7, ease: EASE, delay: 1.3 },
+        );
+        opening.then(() => {
+          flap.style.zIndex = ""; // abierta: vuelve detrás de la tarjeta
+        });
+        controls.push(
+          opening,
+          animate(
+            card,
+            { transform: ["translateY(100%)", "translateY(0%)"] },
+            { duration: 0.7, ease: EASE, delay: 2.0 },
+          ),
+        );
+      }
     }
 
     /* Parallax y salida atados al scroll (GSAP) */
