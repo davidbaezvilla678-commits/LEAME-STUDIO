@@ -21,8 +21,10 @@ export default function RotatingWord({
   className = "",
   interval = 2600,
 }: Props) {
-  const [index, setIndex] = useState(0);
-  const [prev, setPrev] = useState<number | null>(null);
+  // Un solo contador: la palabra actual y la que sale se derivan de él.
+  const [tick, setTick] = useState(0);
+  const index = tick % words.length;
+  const prev = tick > 0 ? (tick - 1) % words.length : null;
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -32,10 +34,7 @@ export default function RotatingWord({
     const start = () => {
       if (timer || !visible || document.hidden) return;
       timer = window.setInterval(() => {
-        setIndex((i) => {
-          setPrev(i);
-          return (i + 1) % words.length;
-        });
+        setTick((t) => t + 1);
       }, interval);
     };
     const stop = () => {

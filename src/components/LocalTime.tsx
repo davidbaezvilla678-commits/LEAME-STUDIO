@@ -3,28 +3,34 @@
 import { useEffect, useState } from "react";
 import { contact, ui } from "@/content/site";
 
-/** Hora actual en la ciudad del estudio (zona horaria en `contact.timeZone`). */
+/* Un solo formateador para toda la página (crearlo es caro). */
+let formatter: Intl.DateTimeFormat | null = null;
 function now() {
-  return new Intl.DateTimeFormat("es-MX", {
+  formatter ??= new Intl.DateTimeFormat("es-MX", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
     timeZone: contact.timeZone,
-  }).format(new Date());
+  });
+  return formatter.format(new Date());
 }
 
 /**
  * Reloj discreto: "14:32". Se pinta solo en el navegador (evita
- * diferencias entre servidor y cliente) y se actualiza cada 20 s.
+ * diferencias entre servidor y cliente) y cambia justo al cambiar el minuto.
  */
 export default function LocalTime({ className = "" }: { className?: string }) {
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
-    const tick = () => setTime(now());
+    let timer = 0;
+    const tick = () => {
+      setTime(now());
+      // Siguiente actualización al inicio del próximo minuto.
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
+    };
     tick();
-    const id = window.setInterval(tick, 20_000);
-    return () => window.clearInterval(id);
+    return () => window.clearTimeout(timer);
   }, []);
 
   if (!time) return null;
@@ -34,9 +40,7 @@ export default function LocalTime({ className = "" }: { className?: string }) {
       <span className="sr-only">
         {ui.localTime} en {city}:{" "}
       </span>
-      <time className="tabular-nums">
-        {time}
-      </time>
+      <time className="tabular-nums">{time}</time>
     </span>
   );
 }
