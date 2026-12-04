@@ -14,7 +14,6 @@ import { whenIdle } from "@/lib/idle";
  */
 const STOPS = [
   { target: "#servicios", color: "bg-crema" },
-  { target: "#propuestas", color: "bg-papel" },
   { target: "#proceso", color: "bg-papel" },
   { target: "#conversemos", color: "bg-vino-profundo" },
   { target: "#contacto", color: "bg-crema" },

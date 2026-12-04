@@ -78,7 +78,6 @@ export const ui = {
 /* ── Navegación ───────────────────────────────────────────── */
 export const nav = [
   { label: "Servicios", href: "#servicios" },
-  { label: "Propuestas", href: "#propuestas" },
   { label: "Proceso", href: "#proceso" },
   { label: "Conversemos", href: "#conversemos" },
   { label: "Contacto", href: "#contacto" },
@@ -137,42 +136,6 @@ export const marquee = [
   "Social media",
   "Content creation",
   "Dirección creativa",
-];
-
-/* ── Propuestas (conceptos del estudio) ──────────────────────
-   Marcas imaginadas por el estudio para mostrar su forma de trabajar.
-   NO son clientes: el texto de la sección lo dice claro.
-   Las imágenes viven en src/assets/propuestas/. Para cambiar una, reemplaza
-   el archivo con el mismo nombre (mejor en alta calidad, mínimo 1000 px). */
-export const proposalsSection = {
-  label: "Propuestas",
-  title: "Marcas que *imaginamos*",
-  intro:
-    "Conceptos creados por el estudio para mostrar cómo pensamos una marca de principio a fin: nombre, identidad, fotografía y contenido. No son clientes; son nuestra forma de trabajar, en vivo.",
-};
-
-export const proposals = [
-  {
-    cover: "aurora" as const,
-    kind: "Concepto · Café",
-    name: "AurorA",
-    phrase: "Transcend your ritual.",
-    text: "Identidad y cuadrícula de Instagram para una marca de café: tonos tostados, luz cálida y el café como ritual.",
-  },
-  {
-    cover: "mora" as const,
-    kind: "Concepto · Matcha",
-    name: "Mōra Matcha",
-    phrase: "A new kind of matcha ritual.",
-    text: "Identidad y contenido para una marca de matcha: verde ceremonial, tipografía editorial y piezas que mezclan producto y frases.",
-  },
-  {
-    cover: "leame" as const,
-    kind: "Campaña propia",
-    name: "LÉAME",
-    phrase: "Ideas speak louder here.",
-    text: "La campaña de presentación del estudio: terciopelo vino, un teléfono descolgado y nuestras tarjetas regadas en el piso.",
-  },
 ];
 
 /* ── Cómo trabajamos ──────────────────────────────────────── */

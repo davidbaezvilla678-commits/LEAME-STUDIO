@@ -78,7 +78,7 @@ export default function Process() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-36">
             <SectionLabel
-              index="III"
+              index="II"
               label={processSection.label}
               className="text-vino"
             />
