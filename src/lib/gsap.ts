@@ -19,3 +19,6 @@ export function getGsap() {
 
 /** Media query para activar animaciones solo si no se pidió reducir movimiento. */
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
+
+/** Y su opuesto: animaciones suaves (solo fundidos) para quien lo pidió. */
+export const REDUCED = "(prefers-reduced-motion: reduce)";

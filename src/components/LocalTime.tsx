@@ -35,12 +35,18 @@ export default function LocalTime({ className = "" }: { className?: string }) {
 
   if (!time) return null;
   const city = contact.city.split(",")[0];
+  const [hh, mm] = time.split(":");
   return (
     <span className={className}>
       <span className="sr-only">
         {ui.localTime} en {city}:{" "}
       </span>
-      <time className="tabular-nums">{time}</time>
+      {/* Los dos puntos laten como un reloj (solo opacidad). */}
+      <time dateTime={time} className="tabular-nums">
+        {hh}
+        <span className="clock-colon">:</span>
+        {mm}
+      </time>
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { animate, stagger } from "framer-motion";
 import Button from "./Button";
 import Envelope from "./Envelope";
+import WriteOn from "./WriteOn";
 import LocalTime from "./LocalTime";
 import { brand, contact, hero, ui } from "@/content/site";
 import { getGsap, MOTION_OK } from "@/lib/gsap";
@@ -34,11 +35,22 @@ export default function Hero() {
         transform: ["translateY(18px)", "translateY(0px)"],
       };
       controls.push(
-        animate(q('[data-hero-reveal="script"]'), fadeUp, {
-          duration: 0.7,
-          ease: EASE,
-          delay: 0.1,
-        }),
+        animate(
+          q('[data-hero-reveal="script"]'),
+          { opacity: [0, 1] },
+          { duration: 0.4, ease: EASE, delay: 0.1 },
+        ),
+        /* La frase en cursiva se "escribe" de izquierda a derecha. */
+        animate(
+          q("[data-hero-reveal=script] [data-write]"),
+          { transform: ["translateX(-101%)", "translateX(0%)"] },
+          { duration: 1.5, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
+        ),
+        animate(
+          q("[data-hero-reveal=script] [data-write-inner]"),
+          { transform: ["translateX(101%)", "translateX(0%)"] },
+          { duration: 1.5, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
+        ),
         animate(
           q("[data-hero-word]"),
           { transform: ["translateY(110%)", "translateY(0%)"] },
@@ -158,6 +170,38 @@ export default function Hero() {
         },
         el,
       );
+
+      /* Inclinación 3D del sobre siguiendo al cursor. */
+      mm.add(
+        `${MOTION_OK} and (pointer: fine)`,
+        () => {
+          const tilt = el.querySelector<HTMLElement>("[data-tilt]");
+          if (!tilt) return;
+          gsap.set(tilt, { transformPerspective: 900 });
+          const opts = { duration: 0.9, ease: "power3.out" };
+          const rx = gsap.quickTo(tilt, "rotationX", opts);
+          const ry = gsap.quickTo(tilt, "rotationY", opts);
+          const move = (e: PointerEvent) => {
+            const r = tilt.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+            const dy =
+              (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+            ry(Math.max(-1, Math.min(1, dx)) * 14);
+            rx(Math.max(-1, Math.min(1, dy)) * -10);
+          };
+          const leave = () => {
+            rx(0);
+            ry(0);
+          };
+          el.addEventListener("pointermove", move, { passive: true });
+          el.addEventListener("pointerleave", leave);
+          return () => {
+            el.removeEventListener("pointermove", move);
+            el.removeEventListener("pointerleave", leave);
+          };
+        },
+        el,
+      );
     }, 600);
 
     return () => {
@@ -195,7 +239,7 @@ export default function Hero() {
             data-hero-reveal="script"
             className="font-script text-[clamp(2.1rem,4.2vw,3.4rem)] leading-none text-rosa"
           >
-            {brand.tagline}
+            <WriteOn>{brand.tagline}</WriteOn>
           </p>
 
           <h1
@@ -227,7 +271,11 @@ export default function Hero() {
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <span data-hero-reveal="cta" className="inline-block">
-              <Button href="#conversemos" onClick={() => requestQuote()}>
+              <Button
+                href="#conversemos"
+                onClick={() => requestQuote()}
+                className="btn-shine"
+              >
                 {hero.primaryCta}
               </Button>
             </span>
@@ -241,8 +289,11 @@ export default function Hero() {
 
         <div className="flex justify-center lg:col-span-5 lg:justify-end">
           <div data-hero-reveal="art">
-            <div className="float-slow">
-              <Envelope />
+            {/* El sobre se inclina siguiendo al cursor (solo escritorio) */}
+            <div data-tilt>
+              <div className="float-slow">
+                <Envelope />
+              </div>
             </div>
           </div>
         </div>
@@ -254,7 +305,7 @@ export default function Hero() {
       >
         <p className="eyebrow flex items-center gap-3">
           {contact.city}
-          <span aria-hidden className="size-1 rounded-full bg-rosa" />
+          <span aria-hidden className="live-dot size-1 rounded-full bg-rosa" />
           <LocalTime />
         </p>
         <p className="eyebrow hidden sm:block">{ui.heroMeta}</p>

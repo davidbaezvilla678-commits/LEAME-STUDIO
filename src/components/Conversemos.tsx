@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Chat from "./chat/Chat";
 import RevealText from "./RevealText";
 import SectionLabel from "./SectionLabel";
+import WriteOn from "./WriteOn";
 import { useScrollReveal } from "./useScrollReveal";
 import { chatSection } from "@/content/site";
 
@@ -40,11 +41,8 @@ export default function Conversemos() {
             text={chatSection.title}
             className="mt-6 font-display text-[clamp(2.8rem,7vw,6.2rem)] leading-[1] font-normal tracking-[-0.015em]"
           />
-          <p
-            data-reveal
-            className="mt-4 font-script text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-rosa"
-          >
-            {chatSection.script}
+          <p className="mt-4 font-script text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-rosa">
+            <WriteOn>{chatSection.script}</WriteOn>
           </p>
           <p
             data-reveal

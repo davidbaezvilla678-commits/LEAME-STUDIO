@@ -176,14 +176,22 @@
   }
 }
 
+/* "Reducir movimiento": nada se desplaza, pero la página no queda muerta.
+   Se quitan las animaciones con movimiento y las transiciones de posición;
+   se conservan los cambios suaves de color y opacidad (no causan mareo). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-property:
+      color, background-color, border-color, opacity, fill, stroke !important;
   }
 }
 
@@ -208,6 +216,101 @@
   }
   .orbit-slow {
     animation: orbit 48s linear infinite;
+  }
+}
+
+/* ── Micro-detalles vivos ─────────────────────────────────── */
+
+/* Reloj: los dos puntos laten una vez por segundo (solo opacidad,
+   también con "reducir movimiento"). */
+@keyframes colon {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  95% {
+    opacity: 0.25;
+  }
+}
+.clock-colon {
+  animation: colon 2s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clock-colon {
+    animation: colon 2s ease-in-out infinite !important;
+  }
+}
+
+/* Punto "en vivo" junto a la hora: una onda rosa sale cada pocos segundos. */
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+.live-dot {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--color-rosa);
+    animation: ripple 2.8s var(--ease-leame) infinite;
+  }
+}
+
+/* Botón principal: un brillo cruza cada ~7 s, como luz sobre papel. */
+@keyframes shine {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  22%,
+  100% {
+    transform: translateX(230%) skewX(-18deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn-shine::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 45%;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.38),
+      transparent
+    );
+    transform: translateX(-130%) skewX(-18deg);
+    animation: shine 7s var(--ease-leame) 3.2s infinite;
+  }
+}
+
+/* "Volver arriba": la flecha sube y regresa al pasar el cursor. */
+@keyframes nudge-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .arrow-up,
+  .group:focus-visible .arrow-up {
+    animation: nudge-up 0.9s var(--ease-leame) infinite;
   }
 }
 

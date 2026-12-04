@@ -118,7 +118,10 @@ export default function Footer() {
                 </li>
                 <li className="flex min-h-11 items-center gap-2 text-crema/85">
                   {contact.city.split(",")[0]}
-                  <span aria-hidden className="size-1 rounded-full bg-rosa" />
+                  <span
+                    aria-hidden
+                    className="live-dot size-1 rounded-full bg-rosa"
+                  />
                   <LocalTime />
                 </li>
               </ul>
@@ -149,9 +152,11 @@ export default function Footer() {
             © {new Date().getFullYear()} {brand.name} {brand.descriptor} ·{" "}
             {contact.city}
           </p>
-          <a href="#inicio" className={`${linkClass} gap-2`}>
+          <a href="#inicio" className={`${linkClass} group gap-2`}>
             <span className="link-draw">{ui.backToTop}</span>
-            <span aria-hidden>↑</span>
+            <span aria-hidden className="arrow-up inline-block">
+              ↑
+            </span>
           </a>
         </div>
       </div>
