@@ -153,28 +153,25 @@ export const proposalsSection = {
 
 export const proposals = [
   {
-    image: "aurora",
+    cover: "aurora" as const,
     kind: "Concepto · Café",
     name: "AurorA",
     phrase: "Transcend your ritual.",
     text: "Identidad y cuadrícula de Instagram para una marca de café: tonos tostados, luz cálida y el café como ritual.",
-    alt: "Cuadrícula de nueve publicaciones de AurorA: café, cafeteras y el logotipo en tonos café.",
   },
   {
-    image: "mora",
+    cover: "mora" as const,
     kind: "Concepto · Matcha",
     name: "Mōra Matcha",
     phrase: "A new kind of matcha ritual.",
     text: "Identidad y contenido para una marca de matcha: verde ceremonial, tipografía editorial y piezas que mezclan producto y frases.",
-    alt: "Cuadrícula de nueve publicaciones de Mōra Matcha en verdes y crema, con bebidas y frases como Ceremonial grade matcha.",
   },
   {
-    image: "leame-telefono",
+    cover: "leame" as const,
     kind: "Campaña propia",
     name: "LÉAME",
     phrase: "Ideas speak louder here.",
     text: "La campaña de presentación del estudio: terciopelo vino, un teléfono descolgado y nuestras tarjetas regadas en el piso.",
-    alt: "Auricular rosa vintage colgando frente a un sillón de terciopelo vino, con tarjetas de LÉAME en el piso y el texto Ideas speak louder here.",
   },
 ];
 

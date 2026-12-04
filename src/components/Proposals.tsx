@@ -1,25 +1,17 @@
 "use client";
 
 import { useRef } from "react";
-import Image, { type StaticImageData } from "next/image";
 import RevealText from "./RevealText";
+import ProposalCover from "./ProposalCover";
 import SectionLabel from "./SectionLabel";
 import { useScrollReveal } from "./useScrollReveal";
 import { proposals, proposalsSection } from "@/content/site";
-import aurora from "@/assets/propuestas/aurora.jpg";
-import mora from "@/assets/propuestas/mora.jpg";
-import telefono from "@/assets/propuestas/leame-telefono.jpg";
-
-const images: Record<string, StaticImageData> = {
-  aurora,
-  mora,
-  "leame-telefono": telefono,
-};
 
 /**
  * Propuestas: marcas que imaginó el estudio (no son clientes).
- * Tres tarjetas tipo portafolio; la imagen se acerca un poco al pasar el
- * cursor y cada tarjeta aparece al hacer scroll.
+ * Tres tarjetas tipo portafolio con portadas tipográficas (sin fotos);
+ * la portada se acerca un poco al pasar el cursor y cada tarjeta aparece
+ * al hacer scroll.
  */
 export default function Proposals() {
   const ref = useRef<HTMLElement>(null);
@@ -64,14 +56,7 @@ export default function Proposals() {
             >
               <figure>
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] bg-crema">
-                  <Image
-                    src={images[p.image]}
-                    alt={p.alt}
-                    fill
-                    sizes="(min-width: 768px) 30vw, 90vw"
-                    placeholder="blur"
-                    className="object-cover object-left transition-transform duration-[1.2s] ease-leame group-hover:scale-[1.04]"
-                  />
+                  <ProposalCover cover={p.cover} />
                 </div>
                 <figcaption className="mt-6">
                   <p className="eyebrow text-vino/80">{p.kind}</p>
