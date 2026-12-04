@@ -1,13 +1,19 @@
 "use client";
 
-import { useId } from "react";
-import { requestQuote } from "@/lib/motion";
+import { useId, useRef } from "react";
+import { getGsap, MOTION_OK } from "@/lib/gsap";
+import { requestQuote, useIsoLayoutEffect } from "@/lib/motion";
 
 /**
  * Auricular rosa colgando de su cable rizado, como en la foto
  * "Ideas speak louder here". Se mece despacio todo el tiempo; al pasar el
  * cursor (o con el foco del teclado) "suena" y al tocarlo abre la
  * cotización del chat. Dibujado con formas, sin imágenes.
+ *
+ * Rebote de resorte: el cable rizado se estira y se encoge (scaleY) y el
+ * auricular baja y sube con él. Al llegar a la sección cae y rebota hasta
+ * quedarse quieto; luego sube y baja suave; al pasar el cursor o tocarlo,
+ * da un jalón y vuelve a rebotar. Con "reducir movimiento", quieto.
  * `cord`: largo visible del cable en px (cuelga desde el borde superior
  * de la sección). `width`: ancho del auricular en px.
  */
@@ -31,6 +37,74 @@ export default function Handset({
     i % 2 ? "q -7 1.75 0 3.5" : "q 7 1.75 0 3.5",
   ).join(" ");
   const height = Math.round(width * 2.9);
+  const cordRef = useRef<SVGSVGElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tug = useRef<() => void>(() => {});
+
+  useIsoLayoutEffect(() => {
+    const cordEl = cordRef.current;
+    const btn = btnRef.current;
+    if (!cordEl || !btn) return;
+    const { gsap, ScrollTrigger } = getGsap();
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      // s = cuánto se estira el cable (1 = largo normal).
+      const spring = { s: 1 };
+      const apply = () => {
+        cordEl.style.transform = `scaleY(${spring.s})`;
+        btn.style.transform = `translateY(${(spring.s - 1) * cord}px)`;
+      };
+      let idle: gsap.core.Tween | undefined;
+      const bob = () => {
+        idle = gsap.to(spring, {
+          s: 1.035,
+          duration: 1.7,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+          onUpdate: apply,
+        });
+      };
+      // Rebote: parte de `from` y oscila hasta el largo normal.
+      const bounce = (from: number, strength = 0.3) => {
+        idle?.kill();
+        gsap.killTweensOf(spring);
+        gsap
+          .timeline({ onComplete: bob })
+          .to(spring, {
+            s: from,
+            duration: 0.16,
+            ease: "power2.out",
+            onUpdate: apply,
+          })
+          .to(spring, {
+            s: 1,
+            duration: 2.4,
+            ease: `elastic.out(1, ${strength})`,
+            onUpdate: apply,
+          });
+      };
+      tug.current = () => bounce(1.16, 0.25);
+
+      spring.s = 0.55; // antes de entrar: recogido, listo para caer
+      apply();
+      const st = ScrollTrigger.create({
+        trigger: btn.closest("section") ?? btn,
+        start: "top 35%",
+        onEnter: () => bounce(0.55, 0.28),
+        onEnterBack: () => bounce(1.12, 0.3),
+      });
+      return () => {
+        st.kill();
+        idle?.kill();
+        gsap.killTweensOf(spring);
+        tug.current = () => {};
+        cordEl.style.transform = "";
+        btn.style.transform = "";
+      };
+    });
+    return () => mm.revert();
+  }, [cord]);
 
   return (
     <div
@@ -40,8 +114,9 @@ export default function Handset({
       {/* Cable: sale del borde superior de la sección */}
       <svg
         aria-hidden
+        ref={cordRef}
         viewBox={`0 0 20 ${cord}`}
-        className="mx-auto block w-[20px] overflow-visible"
+        className="mx-auto block w-[20px] origin-top overflow-visible will-change-transform"
         style={{ height: cord }}
       >
         <path
@@ -50,13 +125,19 @@ export default function Handset({
           stroke="#c99891"
           strokeWidth="1.6"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
         />
       </svg>
       <button
+        ref={btnRef}
         type="button"
-        onClick={() => requestQuote()}
+        onPointerEnter={(e) => e.pointerType === "mouse" && tug.current()}
+        onClick={() => {
+          tug.current();
+          requestQuote();
+        }}
         aria-label={label}
-        className="group pointer-events-auto -mt-1 block w-full cursor-pointer rounded-full"
+        className="group pointer-events-auto -mt-1 block w-full cursor-pointer rounded-full will-change-transform"
       >
         <svg
           aria-hidden
