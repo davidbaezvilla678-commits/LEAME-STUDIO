@@ -58,6 +58,9 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {
+        // 75 para todo; 90 solo para las propuestas (cuadrículas con letra
+        // chica que se ensucia con más compresión).
+        images: { qualities: [75, 90] },
         async headers() {
           return [{ source: "/:path*", headers: securityHeaders }];
         },
