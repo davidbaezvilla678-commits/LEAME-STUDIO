@@ -86,7 +86,7 @@ export default function Footer() {
                         aria-hidden
                         className="w-5 font-display text-sm text-rosa italic"
                       >
-                        {["I", "II", "III", "IV"][i]}
+                        {["I", "II", "III", "IV", "V"][i]}
                       </span>
                       <span className="link-draw">{item.label}</span>
                     </a>

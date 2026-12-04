@@ -78,6 +78,7 @@ export const ui = {
 /* ── Navegación ───────────────────────────────────────────── */
 export const nav = [
   { label: "Servicios", href: "#servicios" },
+  { label: "Propuestas", href: "#propuestas" },
   { label: "Proceso", href: "#proceso" },
   { label: "Conversemos", href: "#conversemos" },
   { label: "Contacto", href: "#contacto" },
@@ -138,6 +139,45 @@ export const marquee = [
   "Dirección creativa",
 ];
 
+/* ── Propuestas (conceptos del estudio) ──────────────────────
+   Marcas imaginadas por el estudio para mostrar su forma de trabajar.
+   NO son clientes: el texto de la sección lo dice claro.
+   Las imágenes viven en src/assets/propuestas/. Para cambiar una, reemplaza
+   el archivo con el mismo nombre (mejor en alta calidad, mínimo 1000 px). */
+export const proposalsSection = {
+  label: "Propuestas",
+  title: "Marcas que *imaginamos*",
+  intro:
+    "Conceptos creados por el estudio para mostrar cómo pensamos una marca de principio a fin: nombre, identidad, fotografía y contenido. No son clientes; son nuestra forma de trabajar, en vivo.",
+};
+
+export const proposals = [
+  {
+    image: "aurora",
+    kind: "Concepto · Café",
+    name: "AurorA",
+    phrase: "Transcend your ritual.",
+    text: "Identidad y cuadrícula de Instagram para una marca de café: tonos tostados, luz cálida y el café como ritual.",
+    alt: "Cuadrícula de nueve publicaciones de AurorA: café, cafeteras y el logotipo en tonos café.",
+  },
+  {
+    image: "mora",
+    kind: "Concepto · Matcha",
+    name: "Mōra Matcha",
+    phrase: "A new kind of matcha ritual.",
+    text: "Identidad y contenido para una marca de matcha: verde ceremonial, tipografía editorial y piezas que mezclan producto y frases.",
+    alt: "Cuadrícula de nueve publicaciones de Mōra Matcha en verdes y crema, con bebidas y frases como Ceremonial grade matcha.",
+  },
+  {
+    image: "leame-telefono",
+    kind: "Campaña propia",
+    name: "LÉAME",
+    phrase: "Ideas speak louder here.",
+    text: "La campaña de presentación del estudio: terciopelo vino, un teléfono descolgado y nuestras tarjetas regadas en el piso.",
+    alt: "Auricular rosa vintage colgando frente a un sillón de terciopelo vino, con tarjetas de LÉAME en el piso y el texto Ideas speak louder here.",
+  },
+];
+
 /* ── Cómo trabajamos ──────────────────────────────────────── */
 export const processSection = {
   label: "Proceso",
@@ -148,18 +188,22 @@ export const processSection = {
 
 export const process = [
   {
+    pillar: "Ideas",
     title: "Escuchamos",
     text: "Conocemos tu marca, a tu público y lo que quieres lograr antes de diseñar nada.",
   },
   {
+    pillar: "Strategy",
     title: "Estrategia",
     text: "Definimos el mensaje, el tono y el camino visual que va a seguir tu marca.",
   },
   {
+    pillar: "Visuals",
     title: "Creación",
     text: "Diseñamos la identidad, el contenido y las piezas, y lo revisamos contigo.",
   },
   {
+    pillar: "Impact",
     title: "Entrega",
     text: "Recibes los archivos finales y las guías para que tu marca se use bien desde el primer día.",
   },
@@ -178,7 +222,9 @@ export const contactSection = {
 export const chatSection = {
   label: "Conversemos",
   title: "Conversemos",
-  script: "Cuéntanos tu historia",
+  script: "Ideas speak louder here.",
+  // Texto para lectores de pantalla del auricular que cuelga en la sección.
+  handset: "Descolgar el teléfono: empezar una cotización",
   intro:
     "Resuelve tus dudas rápidas aquí o arma el resumen de tu proyecto en cuatro preguntas. Después lo envías al estudio por correo o por DM.",
   note: "Respuestas preparadas por el estudio. No es inteligencia artificial y no guarda tus datos.",

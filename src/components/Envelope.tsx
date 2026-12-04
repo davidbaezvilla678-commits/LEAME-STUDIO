@@ -11,6 +11,25 @@ import { brand, contact } from "@/content/site";
  * El estado por defecto es el sobre ABIERTO, así se ve bien sin JavaScript
  * y con "reducir movimiento".
  */
+/* Borde de papel rasgado: un polígono con picos irregulares (siempre el
+   mismo, sale de una semilla fija). Se calcula una vez al cargar el módulo. */
+function torn(seed: number, depth: number) {
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) * depth;
+  const pts: string[] = [];
+  const step = 2.5;
+  for (let x = 0; x <= 100; x += step) pts.push(`${x}% ${rnd().toFixed(2)}%`);
+  for (let y = step; y <= 100; y += step * 0.8)
+    pts.push(`${(100 - rnd() * 0.8).toFixed(2)}% ${y}%`);
+  for (let x = 100; x >= 0; x -= step)
+    pts.push(`${x}% ${(100 - rnd()).toFixed(2)}%`);
+  for (let y = 100; y >= step; y -= step * 0.8)
+    pts.push(`${(rnd() * 0.8).toFixed(2)}% ${y}%`);
+  return `polygon(${pts.join(",")})`;
+}
+const TORN_BACK = torn(7, 1.6);
+const TORN_FRONT = torn(41, 1.9);
+
 export default function Envelope() {
   return (
     <div
@@ -76,18 +95,30 @@ export default function Envelope() {
             data-parallax="card"
             className="absolute inset-x-[7%] -top-[34%] h-[96%]"
           >
-            <div
-              data-env-card
-              className="flex h-full flex-col items-center justify-start rounded-[3px] bg-papel pt-[9%] text-vino shadow-[0_24px_50px_-28px_rgb(53_16_15/0.6)]"
-            >
-              <Logo size="lg" />
-              <span className="mt-[7%] h-px w-10 bg-rosa" />
-              <p className="mt-[6%] font-script text-[clamp(1.25rem,3.4vw,1.7rem)] leading-none text-vino/85">
-                {brand.tagline}
-              </p>
-              <p className="eyebrow mt-[6%] text-[0.55rem] text-vino/60">
-                {contact.city}
-              </p>
+            <div data-env-card className="relative h-full">
+              {/* Sombra plana bajo la carta (sin filtros: se anima barata) */}
+              <div
+                className="absolute inset-0 translate-x-[3px] translate-y-[7px] bg-vino-profundo/20"
+                style={{ clipPath: TORN_BACK }}
+              />
+              {/* Fibras del borde: una capa un poco más oscura asoma detrás */}
+              <div
+                className="absolute inset-0 bg-[#e6d9cc]"
+                style={{ clipPath: TORN_BACK }}
+              />
+              <div
+                className="absolute inset-[1.5px] flex flex-col items-center justify-start bg-papel pt-[9%] text-vino"
+                style={{ clipPath: TORN_FRONT }}
+              >
+                <Logo size="lg" />
+                <span className="mt-[7%] h-px w-10 bg-rosa" />
+                <p className="mt-[6%] font-script text-[clamp(1.25rem,3.4vw,1.7rem)] leading-none text-vino/85">
+                  {brand.tagline}
+                </p>
+                <p className="eyebrow mt-[6%] text-[0.55rem] text-vino/60">
+                  {contact.city}
+                </p>
+              </div>
             </div>
           </div>
         </div>

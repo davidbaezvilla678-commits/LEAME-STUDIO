@@ -14,15 +14,18 @@ import { whenIdle } from "@/lib/idle";
  */
 const STOPS = [
   { target: "#servicios", color: "bg-crema" },
+  { target: "#propuestas", color: "bg-papel" },
   { target: "#proceso", color: "bg-papel" },
   { target: "#conversemos", color: "bg-vino-profundo" },
   { target: "#contacto", color: "bg-crema" },
   { target: "#pie", color: "bg-vino" },
 ];
 
-/* La transición dura desde que la sección asoma hasta que llega a media pantalla. */
-const START = 0.92;
-const END = 0.42;
+/* La transición ocurre cuando la sección nueva ya ocupa buena parte de la
+   pantalla (de 80% a 40%). Si empezara apenas asoma, mientras lees la sección
+   anterior el fondo ya sería una mezcla turbia de los dos colores. */
+const START = 0.8;
+const END = 0.4;
 
 export default function ToneShift() {
   const ref = useRef<HTMLDivElement>(null);

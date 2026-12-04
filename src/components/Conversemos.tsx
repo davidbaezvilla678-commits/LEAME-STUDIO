@@ -5,6 +5,7 @@ import Chat from "./chat/Chat";
 import RevealText from "./RevealText";
 import SectionLabel from "./SectionLabel";
 import WriteOn from "./WriteOn";
+import Handset from "./Handset";
 import { useScrollReveal } from "./useScrollReveal";
 import { chatSection } from "@/content/site";
 
@@ -18,7 +19,7 @@ export default function Conversemos() {
       id="conversemos"
       aria-labelledby="conversemos-title"
       data-tone-section
-      className="on-dark relative z-[1] overflow-hidden bg-vino-profundo py-28 text-crema md:py-40"
+      className="on-dark relative z-[1] flex min-h-svh flex-col justify-center overflow-hidden bg-vino-profundo py-28 text-crema md:py-40"
     >
       <div
         aria-hidden
@@ -29,10 +30,24 @@ export default function Conversemos() {
           <span className="absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rosa/70" />
         </span>
       </div>
+      {/* Auricular colgando: en escritorio entre el título y el chat,
+          en celular a la derecha del título. */}
+      <Handset
+        cord={130}
+        width={44}
+        label={chatSection.handset}
+        className="right-6 sm:right-10 lg:hidden"
+      />
+      <Handset
+        cord={300}
+        width={50}
+        label={chatSection.handset}
+        className="left-[calc(50%-50px)] hidden lg:block"
+      />
       <div className="relative mx-auto grid max-w-[1400px] gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-12">
         <div className="lg:col-span-5">
           <SectionLabel
-            index="III"
+            index="IV"
             label={chatSection.label}
             className="text-rosa"
           />

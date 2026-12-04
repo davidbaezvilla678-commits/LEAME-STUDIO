@@ -78,7 +78,7 @@ export default function Process() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-36">
             <SectionLabel
-              index="II"
+              index="III"
               label={processSection.label}
               className="text-vino"
             />
@@ -126,7 +126,8 @@ export default function Process() {
                 </span>
               </span>
               <div className="transition-transform duration-700 ease-leame group-data-[active=false]:translate-x-2">
-                <h3 className="pt-1 transition-opacity duration-700 ease-leame group-data-[active=false]:opacity-60 font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-none font-normal text-vino">
+                <p className="eyebrow pt-1 text-vino/75">{step.pillar}</p>
+                <h3 className="mt-2 transition-opacity duration-700 ease-leame group-data-[active=false]:opacity-60 font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-none font-normal text-vino">
                   <span className="sr-only">Paso {i + 1}: </span>
                   {step.title}
                 </h3>

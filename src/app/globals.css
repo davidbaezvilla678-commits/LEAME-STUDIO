@@ -314,6 +314,51 @@
   }
 }
 
+/* Auricular de "Conversemos": se mece siempre como péndulo desde el borde
+   superior; al pasar el cursor o con el foco, "suena" (vibra un momento). */
+@keyframes swing {
+  from {
+    transform: rotate(2.2deg);
+  }
+  to {
+    transform: rotate(-2.2deg);
+  }
+}
+@keyframes ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30%,
+  50% {
+    transform: rotate(-7deg);
+  }
+  20%,
+  40%,
+  60% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+.handset-swing {
+  transform-origin: 50% 0;
+}
+.handset-ring {
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .handset-swing {
+    animation: swing 3.4s ease-in-out infinite alternate;
+  }
+  .group:hover > .handset-ring,
+  .group:focus-visible > .handset-ring {
+    animation: ring 0.9s ease-in-out;
+  }
+}
+
 /* Lenis */
 html.lenis,
 html.lenis body {
