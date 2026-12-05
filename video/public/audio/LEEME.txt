@@ -1,0 +1,2 @@
+MARCADOR: aquí va la música del video (musica.mp3).
+Instrucciones en video/src/audio.ts

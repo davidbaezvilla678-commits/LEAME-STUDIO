@@ -5,3 +5,6 @@ next-env.d.ts
 /entregables
 /out
 /.next-export
+
+# dependencias de QA
+tools/qa/axe/

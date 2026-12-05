@@ -13,6 +13,7 @@ import { whenIdle } from "@/lib/idle";
  * conserva su propio fondo (ver [data-tone-section] en globals.css).
  */
 const STOPS = [
+  { target: "#presentacion", color: "bg-vino-profundo" },
   { target: "#servicios", color: "bg-crema" },
   { target: "#propuestas", color: "bg-papel" },
   { target: "#proceso", color: "bg-papel" },

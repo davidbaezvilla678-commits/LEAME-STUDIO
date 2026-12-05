@@ -84,6 +84,25 @@ export const nav = [
   { label: "Contacto", href: "#contacto" },
 ];
 
+/* ── Presentación en video ─────────────────────────────────
+   Va justo después del inicio. El video vive en public/video/.
+   Para cambiarlo, reemplaza leame-presentacion.mp4 (vertical 9:16) y su
+   portada leame-presentacion.jpg con el mismo nombre.
+   Hoy el video no tiene audio; si después le agregan música, hay que
+   poner un botón de sonido (el video arranca en silencio). */
+export const presentationSection = {
+  label: "Presentación",
+  title: "Así *contamos* historias.",
+  intro:
+    "LÉAME en 30 segundos: quiénes somos, lo que hacemos y cómo se ve nuestra marca en movimiento.",
+  cta: "Ver más en Instagram",
+  play: "Reproducir video",
+  pause: "Pausar video",
+  // Para lectores de pantalla: lo que se ve en el video.
+  description:
+    "Video de presentación sin audio. Aparece la palabra Hola; se escribe Somos LÉAME, Creative Studio, Querétaro. Una línea dibuja un sobre, se rompe el sello y sale una tarjeta con el logo y la frase de la marca. Luego: Cada marca tiene una historia. Contamos: Branding, Marketing, Social media, Content creation y Dirección creativa. Se muestran los conceptos AurorA y Mōra Matcha, que no son clientes. Cierra con el logo, Branding · Marketing · Contenido y Escríbenos @leame_creative.",
+};
+
 /* ── Servicios ────────────────────────────────────────────── */
 export const servicesSection = {
   label: "Servicios",
