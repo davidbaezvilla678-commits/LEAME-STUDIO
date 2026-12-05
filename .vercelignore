@@ -1,4 +1,4 @@
-# No se necesitan para publicar la página
-video/
-tools/
-CONTEXTO-PARA-NUEVO-CHAT.md
+# No se necesitan para publicar la página (solo las carpetas de la raíz)
+/video/
+/tools/
+/CONTEXTO-PARA-NUEVO-CHAT.md
