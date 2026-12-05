@@ -185,7 +185,7 @@ export default function Header() {
                     {item.label}
                     <span
                       aria-hidden
-                      className={`absolute right-2 bottom-2 left-2 h-px bg-rosa transition-transform duration-500 ease-leame ${
+                      className={`absolute right-2 bottom-2 left-2 h-px bg-rosa transition-transform duration-300 ease-leame ${
                         active === item.href
                           ? "scale-x-100"
                           : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100"
@@ -199,7 +199,7 @@ export default function Header() {
 
           <div className="relative flex items-center gap-1.5">
             <Button
-              href="#conversemos"
+              href="#chat"
               size="sm"
               tone={light ? "light" : "dark"}
               variant={light ? "solid" : "outline"}
@@ -221,14 +221,16 @@ export default function Header() {
               }`}
             >
               <span aria-hidden className="relative block h-2.5 w-4">
+                {/* Las dos líneas se cruzan en una X moviendo solo transform
+                    (antes saltaban de posición a mitad del giro). */}
                 <span
-                  className={`absolute left-0 h-px w-full bg-current transition-transform duration-500 ease-leame ${
-                    open ? "top-1/2 rotate-45" : "top-0"
+                  className={`absolute top-1/2 left-0 h-px w-full bg-current transition-transform duration-300 ease-leame ${
+                    open ? "rotate-45" : "-translate-y-[5px]"
                   }`}
                 />
                 <span
-                  className={`absolute left-0 h-px w-full bg-current transition-transform duration-500 ease-leame ${
-                    open ? "top-1/2 -rotate-45" : "top-full"
+                  className={`absolute top-1/2 left-0 h-px w-full bg-current transition-transform duration-300 ease-leame ${
+                    open ? "-rotate-45" : "translate-y-[5px]"
                   }`}
                 />
               </span>
@@ -289,7 +291,7 @@ export default function Header() {
                           aria-hidden
                           className="font-display text-base text-vino/60 italic"
                         >
-                          {["I", "II", "III", "IV"][i]}
+                          {["I", "II", "III", "IV", "V"][i]}
                         </span>
                       </a>
                     </motion.li>

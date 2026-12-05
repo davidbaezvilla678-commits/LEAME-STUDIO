@@ -38,7 +38,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     check('A4 botones rápidos dentro de la conversación', inLog);
     // A5 cotización a medias
     await wait(p, 2500);
-    await p.fill('#chat-input', 'Ana'); await p.press('#chat-input', 'Enter'); await wait(p, 1800);
+    await p.fill('#chat-input', 'Branding'); await p.press('#chat-input', 'Enter'); await wait(p, 1800);
     const before = await p.$$eval('[role=log] ol > li', l => l.length);
     await p.locator('#inicio a', { hasText: 'Pedir cotización' }).first().click(); await wait(p, 2200);
     const logTxt = await p.$eval('[role=log]', l => l.innerText);
@@ -52,7 +52,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     await p.locator('#conversemos').scrollIntoViewIfNeeded(); await wait(p, 500);
     await p.click('text=Sí, empezar de nuevo'); await wait(p, 2800);
     const lastQ = await p.$$eval('[role=log] ol > li', l => l[l.length - 1].innerText);
-    check('A5 "Sí" empieza de nuevo', /Cómo te llamas/.test(lastQ), lastQ.slice(0, 60));
+    check('A5 "Sí" empieza de nuevo (primera pregunta: servicio)', /Qué servicio te interesa/.test(lastQ), lastQ.slice(0, 60));
     // A3 Cotizar de servicios
     await p.locator('#servicios ol > li').first().scrollIntoViewIfNeeded(); await p.mouse.move(5, 5); await wait(p, 900);
     const cot = p.locator('#servicios ol > li a[aria-label^="Cotizar"]').first();
@@ -85,7 +85,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     await p.locator('#contacto').scrollIntoViewIfNeeded(); await wait(p, 1500);
     const align = await p.evaluate(() => {
       const t = document.querySelector('#contacto-title').getBoundingClientRect().bottom;
-      const d = document.querySelector('#contacto a[href="#conversemos"]').closest('[data-reveal]').parentElement.getBoundingClientRect().bottom;
+      const d = document.querySelector('#contacto a[href*="ig.me"]').closest('[data-reveal]').parentElement.getBoundingClientRect().bottom;
       return Math.round(d - t);
     });
     check('B9 texto y botón alineados con la base del título', Math.abs(align) <= 24, `diferencia ${align}px`);
@@ -98,7 +98,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
       progress: document.querySelector('header [class*="origin-left"][style*="scaleX"]')?.style.transform,
     }));
     check('N1 navegación marca la sección actual', nd.current === 'Contacto', `aria-current → ${nd.current}`);
-    check('N2 hora local en hero y pie', nd.time.length === 2 && nd.time.every(t => /^\d{2}:\d{2}$/.test(t)), `${nd.time.join(', ')} · lector: "${nd.sr}"`);
+    check('N2 hora local solo en el pie (sin reloj en el hero)', nd.time.length === 1 && nd.time.every(t => /^\d{2}:\d{2}$/.test(t)), `${nd.time.join(', ')} · lector: "${nd.sr}"`);
     check('N3 nombre del pie cabe sin desbordar', nd.mark);
     check('N4 hilo de progreso avanza', /scaleX\(0\.[5-9]|scaleX\(1/.test(nd.progress || ''), nd.progress);
     // B10
@@ -108,20 +108,20 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     const labels = await p.$$eval('section p.eyebrow span.font-display', s => s.map(x => x.textContent));
     check('C11 rótulos de sección en romanos', labels.join(',') === 'I,II,III,IV,V', labels.join(','));
     // C12
-    const hb = await p.locator('header a.rounded-full[href="#conversemos"]').boundingBox();
+    const hb = await p.locator('header a.rounded-full[href="#chat"]').boundingBox();
     await p.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await p.mouse.move(hb.x + hb.width - 2, hb.y + hb.height - 2, { steps: 4 }); await wait(p, 400);
-    const hdr = await p.evaluate(() => { const a = document.querySelector('header a.rounded-full[href="#conversemos"]'); return { roll: a.querySelectorAll('span[aria-hidden]').length >= 1, transform: getComputedStyle(a).transform, h: a.getBoundingClientRect().height }; });
-    hdr.magnetic = hdr.transform !== 'none';
+    const hdr = await p.evaluate(() => { const a = document.querySelector('header a.rounded-full[href="#chat"]'); return { roll: a.querySelectorAll('span[aria-hidden]').length, transform: getComputedStyle(a).transform, press: a.className.includes('active:scale-[0.97]'), h: a.getBoundingClientRect().height }; });
     await p.mouse.move(5, 400);
-    check('C12 "Cotizar" de cabecera con efecto magnético y texto rodante', hdr.roll && hdr.magnetic, JSON.stringify(hdr));
+    check('C12 "Cotizar" de cabecera: sin magnetismo ni texto rodante, se hunde al presionar', hdr.roll === 0 && hdr.transform === 'none' && hdr.press, JSON.stringify(hdr));
     // D14 cinta: siempre en movimiento, sin botón de pausa, y reacciona al scroll
     const trackX = () => p.$eval('[data-marquee-track]', e => new DOMMatrix(getComputedStyle(e).transform).m41);
     await p.evaluate(() => { const t = document.querySelector('[data-marquee-track]'); window.__leameLenis.scrollTo(t.getBoundingClientRect().top + scrollY - innerHeight / 2, { immediate: true }); }); await wait(p, 900);
     await p.mouse.move(700, await p.$eval('[data-marquee-track]', e => e.getBoundingClientRect().top + 30));
     const x0 = await trackX(); await wait(p, 1000); const x1 = await trackX();
+    await p.mouse.move(5, 5); await wait(p, 300);
+    const z0 = await trackX(); await wait(p, 1000); const z1 = await trackX();
     await p.mouse.wheel(0, -500); await wait(p, 250); const x2 = await trackX(); await wait(p, 250); const x3 = await trackX();
-    const noBtn = (await p.$$('button[aria-pressed]')).length === 0;
-    check('D14 cinta en movimiento aun con el cursor encima, sin botón de pausa', Math.abs(x1 - x0) > 2 && noBtn, `${Math.round(x0)}→${Math.round(x1)}px en 1 s, botón=${!noBtn}`);
+    check('D14 cinta: se detiene con el cursor encima (WCAG 2.2.2) y sigue al quitarlo', Math.abs(x1 - x0) < 1 && Math.abs(z1 - z0) > 2, `encima ${Math.round(x0)}→${Math.round(x1)}px · fuera ${Math.round(z0)}→${Math.round(z1)}px en 1 s`);
     check('D14 la cinta cambia de sentido al subir', x3 > x2, `${Math.round(x2)}→${Math.round(x3)}px al subir`);
     // D16 placeholder
     const ph = await p.$eval('#chat-input', i => getComputedStyle(i, '::placeholder').color);

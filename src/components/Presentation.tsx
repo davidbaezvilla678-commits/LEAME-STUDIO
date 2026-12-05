@@ -119,18 +119,33 @@ export default function Presentation() {
               type="button"
               onClick={toggle}
               aria-label={playing ? s.pause : s.play}
-              className="absolute right-4 bottom-4 grid size-12 place-items-center rounded-full bg-vino-profundo/75 text-crema ring-1 ring-crema/30 backdrop-blur-sm transition-colors hover:bg-vino focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rosa"
+              className="absolute right-4 bottom-4 grid size-12 place-items-center rounded-full bg-vino-profundo/75 text-crema ring-1 ring-crema/30 backdrop-blur-sm transition-[background-color,transform] duration-200 ease-leame hover:bg-vino active:scale-[0.94] active:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rosa"
             >
-              {playing ? (
-                <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-current">
-                  <rect x="6" y="5" width="4" height="14" rx="1" />
-                  <rect x="14" y="5" width="4" height="14" rx="1" />
-                </svg>
-              ) : (
-                <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-current">
-                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
-                </svg>
-              )}
+              {/* Los dos íconos están encimados: uno se desvanece con un leve
+                  desenfoque mientras entra el otro (se lee como un solo cambio). */}
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className={`col-start-1 row-start-1 size-5 fill-current transition-[opacity,transform,filter] duration-200 ease-leame ${
+                  playing
+                    ? "scale-100 opacity-100 blur-0"
+                    : "scale-75 opacity-0 blur-[2px]"
+                }`}
+              >
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className={`col-start-1 row-start-1 size-5 fill-current transition-[opacity,transform,filter] duration-200 ease-leame ${
+                  playing
+                    ? "scale-75 opacity-0 blur-[2px]"
+                    : "scale-100 opacity-100 blur-0"
+                }`}
+              >
+                <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+              </svg>
             </button>
           </figure>
         </div>

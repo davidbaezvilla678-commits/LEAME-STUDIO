@@ -71,7 +71,7 @@ export default function Proposals() {
                     sizes="(min-width: 1400px) 430px, (min-width: 768px) 31vw, 92vw"
                     quality={90}
                     placeholder="blur"
-                    className="object-cover transition-transform duration-[1.2s] ease-leame group-hover:scale-[1.04]"
+                    className="object-cover transition-transform duration-700 ease-leame group-hover:scale-[1.03]"
                   />
                 </div>
                 <figcaption className="mt-6">

@@ -41,11 +41,8 @@ export default function LocalTime({ className = "" }: { className?: string }) {
       <span className="sr-only">
         {ui.localTime} en {city}:{" "}
       </span>
-      {/* Los dos puntos laten como un reloj (solo opacidad). */}
       <time dateTime={time} className="tabular-nums">
-        {hh}
-        <span className="clock-colon">:</span>
-        {mm}
+        {hh}:{mm}
       </time>
     </span>
   );

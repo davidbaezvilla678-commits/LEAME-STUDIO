@@ -53,7 +53,8 @@ export default function SmoothScroll() {
         // Viaje con arranque y frenado suaves; más largo cuanto más lejos.
         const distance = Math.abs(target.getBoundingClientRect().top);
         const duration = Math.min(1.8, Math.max(1, 0.8 + distance / 4000));
-        lenis.scrollTo(target, { duration, easing: easeInOutCubic });
+        const offset = -Number(target.dataset.scrollOffset ?? 0);
+        lenis.scrollTo(target, { duration, easing: easeInOutCubic, offset });
       } else target.scrollIntoView();
       if (!target.hasAttribute("tabindex"))
         target.setAttribute("tabindex", "-1");

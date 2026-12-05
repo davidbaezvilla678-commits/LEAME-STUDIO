@@ -11,6 +11,8 @@ type BotMsg = ChatReply & {
   from: "bot";
   summary?: string;
   action?: { label: string };
+  /** "Pregunta 2 de 4" sobre la pregunta de la cotización. */
+  progress?: string;
 };
 type UserMsg = { id: number; from: "user"; text: string };
 type Msg = BotMsg | UserMsg;
@@ -18,10 +20,16 @@ type BotContent = Omit<BotMsg, "id" | "from">;
 
 type Mode =
   | { kind: "idle" }
+  /** Cotización terminada: el resumen está a la vista. */
+  | { kind: "done" }
   | {
       kind: "quote";
       step: number;
       answers: Record<string, string>;
+      /** Preguntas ya hechas, en orden (para "Corregir la anterior"). */
+      asked: number[];
+      /** Cuántas preguntas tiene esta cotización. */
+      total: number;
       /** Alguien pidió cotizar otra vez a medio flujo: esperamos Sí / Seguir. */
       confirmRestart?: { service?: string };
     };
@@ -31,6 +39,7 @@ type Chip = {
   label: string;
   onSelect: () => void;
   subtle?: boolean;
+  primary?: boolean;
 };
 
 const steps = chat.quote.steps;
@@ -51,15 +60,19 @@ function buildSummary(answers: Record<string, string>) {
   ].join("\n");
 }
 
-/** Orden visual de los botones rápidos (el orden de `intents` es para las palabras clave). */
-const quickOrder = [
-  "que-hacen",
-  "servicios",
-  "proceso",
-  "tiempos",
-  "contacto",
-  "cotizar",
-];
+/** Botones rápidos visibles y su orden (el orden de `intents` es para las
+ *  palabras clave). "Cotizar" va primero y resaltado: es la acción principal. */
+const quickOrder = ["cotizar", "servicios", "proceso", "tiempos", "contacto"];
+
+/** "cuánto cuesta un logo" → Branding. */
+function inferService(n: string) {
+  for (const [service, words] of Object.entries(chat.quote.serviceKeywords))
+    if (words.some((w) => matchesKeyword(n, w))) return service;
+  return undefined;
+}
+
+const progressFor = (asked: number, total: number) =>
+  chat.quote.progress(asked, total);
 const order = (id: string) => {
   const i = quickOrder.indexOf(id);
   return i === -1 ? 99 : i;
@@ -108,11 +121,12 @@ export default function Chat() {
       queue.current = queue.current.then(async () => {
         if (!alive.current) return;
         setTyping(true);
-        await wait(reduce ? 200 : 520 + Math.min(content.text.length * 5, 600));
+        // Breve: es un asistente de respuestas preparadas, no hace falta fingir que piensa.
+        await wait(reduce ? 150 : 260 + Math.min(content.text.length, 140));
         if (!alive.current) return;
         setTyping(false);
         push({ from: "bot", ...content });
-        await wait(reduce ? 50 : 160);
+        await wait(reduce ? 50 : 120);
       });
     },
     [push, reduce],
@@ -124,11 +138,12 @@ export default function Chat() {
         ? { servicio: service }
         : {};
       const first = nextStep(answers, 0);
-      setMode({ kind: "quote", step: first, answers });
+      const total = steps.length - Object.keys(answers).length;
+      setMode({ kind: "quote", step: first, answers, asked: [first], total });
       botSay({
         text: service ? chat.quote.startWithService(service) : chat.quote.start,
       });
-      botSay({ text: steps[first].question });
+      botSay({ text: steps[first].question, progress: progressFor(1, total) });
     },
     [botSay],
   );
@@ -149,8 +164,8 @@ export default function Chat() {
   );
 
   const answerIntent = useCallback(
-    (intent: ChatIntent) => {
-      if (intent.action === "quote") requestQuoteFlow();
+    (intent: ChatIntent, service?: string) => {
+      if (intent.action === "quote") requestQuoteFlow(service);
       else if (intent.reply) botSay(intent.reply);
     },
     [botSay, requestQuoteFlow],
@@ -175,21 +190,25 @@ export default function Chat() {
         const answers = { ...m.answers, [steps[m.step].key]: text };
         const next = nextStep(answers, m.step + 1);
         if (next === -1) {
-          setMode({ kind: "idle" });
+          // El resumen trae sus acciones (enviar, copiar) al final del mensaje.
+          setMode({ kind: "done" });
           botSay({
             text: chat.quote.summaryIntro,
             summary: buildSummary(answers),
           });
-          botSay({
-            text: chat.quote.sendHint,
-            links: [
-              { label: contact.email, href: `mailto:${contact.email}` },
-              { label: `@${contact.instagram}`, href: contact.instagramUrl },
-            ],
-          });
         } else {
-          setMode({ kind: "quote", step: next, answers });
-          botSay({ text: steps[next].question });
+          const asked = [...m.asked, next];
+          setMode({
+            kind: "quote",
+            step: next,
+            answers,
+            asked,
+            total: m.total,
+          });
+          botSay({
+            text: steps[next].question,
+            progress: progressFor(asked.length, m.total),
+          });
         }
         return;
       }
@@ -197,7 +216,7 @@ export default function Chat() {
       const intent = intents.find((it) =>
         it.keywords.some((k) => matchesKeyword(n, k)),
       );
-      if (intent) answerIntent(intent);
+      if (intent) answerIntent(intent, inferService(n));
       else
         botSay({
           text: chat.fallback.text,
@@ -211,6 +230,22 @@ export default function Chat() {
     push({ from: "user", text: label });
     requestQuoteFlow();
     focusInput();
+  };
+
+  /** Quita la última respuesta y vuelve a hacer esa pregunta. */
+  const goBack = () => {
+    const m = modeRef.current;
+    if (m.kind !== "quote" || m.asked.length < 2) return;
+    const asked = m.asked.slice(0, -1);
+    const prev = asked[asked.length - 1];
+    const answers = { ...m.answers };
+    delete answers[steps[prev].key];
+    push({ from: "user", text: chat.quote.backLabel });
+    setMode({ kind: "quote", step: prev, answers, asked, total: m.total });
+    botSay({
+      text: steps[prev].question,
+      progress: progressFor(asked.length, m.total),
+    });
   };
 
   // Botones "Pedir cotización" / "Cotizar" del resto de la página.
@@ -231,6 +266,8 @@ export default function Chat() {
   }, [push, startQuote, requestQuoteFlow]);
 
   // Mantener lo último a la vista (solo dentro del panel, nunca la página).
+  // Con el resumen, se muestra desde su inicio: así se ven el resumen y,
+  // debajo, los botones para enviarlo.
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -238,8 +275,14 @@ export default function Chat() {
       return;
     }
     const el = logRef.current;
-    el?.scrollTo({
-      top: el.scrollHeight,
+    if (!el) return;
+    const last = messages[messages.length - 1];
+    const summary =
+      last && last.from === "bot" && last.summary
+        ? el.querySelector<HTMLElement>(`[data-msg="${last.id}"]`)
+        : null;
+    el.scrollTo({
+      top: summary ? summary.offsetTop - 16 : el.scrollHeight,
       behavior: reduce ? "auto" : "smooth",
     });
   }, [messages, typing, mode, reduce]);
@@ -292,9 +335,10 @@ export default function Chat() {
             const m = modeRef.current;
             if (m.kind !== "quote") return;
             push({ from: "user", text: chat.quote.restartNo });
-            setMode({ kind: "quote", step: m.step, answers: m.answers });
+            setMode({ ...m, confirmRestart: undefined });
             botSay({
               text: `${chat.quote.resumeText} ${steps[m.step].question}`,
+              progress: progressFor(m.asked.length, m.total),
             });
           },
         },
@@ -309,6 +353,16 @@ export default function Chat() {
           label: opt,
           onSelect: () => handleText(opt),
         })),
+        ...(mode.asked.length > 1
+          ? [
+              {
+                key: "back",
+                label: chat.quote.backLabel,
+                subtle: true,
+                onSelect: goBack,
+              },
+            ]
+          : []),
         {
           key: "cancel",
           label: chat.quote.cancelLabel,
@@ -317,12 +371,26 @@ export default function Chat() {
         },
       ];
     }
+    if (mode.kind === "done") {
+      return [
+        {
+          key: "restart",
+          label: chat.quote.restartLabel,
+          subtle: true,
+          onSelect: () => {
+            push({ from: "user", text: chat.quote.restartLabel });
+            startQuote();
+          },
+        },
+      ];
+    }
     return intents
-      .filter((it) => it.label)
+      .filter((it) => it.label && quickOrder.includes(it.id))
       .sort((a, b) => order(a.id) - order(b.id))
       .map((it) => ({
         key: it.id,
         label: it.label!,
+        primary: it.action === "quote",
         onSelect: () => {
           push({ from: "user", text: it.label! });
           answerIntent(it);
@@ -368,6 +436,7 @@ export default function Chat() {
             {messages.map((m) => (
               <motion.li
                 key={m.id}
+                data-msg={m.id}
                 initial={m.id === 0 ? false : enter}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.45, ease: EASE }}
@@ -385,6 +454,11 @@ export default function Chat() {
                     }`}
                   >
                     <span className="sr-only">LÉAME: </span>
+                    {m.progress && (
+                      <p className="eyebrow mb-1.5 text-[0.68rem] text-vino/80">
+                        {m.progress}
+                      </p>
+                    )}
                     <p>{m.text}</p>
                     {m.list && (
                       <ul className="mt-2 space-y-1.5">
@@ -429,11 +503,45 @@ export default function Chat() {
                         <pre className="rounded-xl border border-tinta/10 bg-papel p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-tinta">
                           {m.summary}
                         </pre>
+                        <p className="mt-3 text-sm leading-relaxed text-tinta/80">
+                          {chat.quote.sendHint}
+                        </p>
+                        {/* Acciones al final: es lo último que se ve. */}
                         <div className="mt-3 flex flex-wrap gap-2">
+                          {/* Copia el resumen y abre la conversación en Instagram. */}
+                          <a
+                            href={contact.instagramDm}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => copy(m.id, m.summary!)}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-150 ease-leame active:scale-[0.97]"
+                          >
+                            {chat.quote.dmLabel}
+                            <svg
+                              aria-hidden
+                              viewBox="0 0 12 12"
+                              className="size-3"
+                            >
+                              <path
+                                d="M3 9l6-6M4.5 3H9v4.5"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.3"
+                              />
+                            </svg>
+                          </a>
+                          {contact.emailReady && (
+                            <a
+                              href={`mailto:${contact.email}?subject=${encodeURIComponent("Cotización")}&body=${encodeURIComponent(m.summary)}`}
+                              className="inline-flex min-h-11 items-center rounded-full border border-vino/35 px-5 text-sm font-medium text-vino transition-[transform,border-color] duration-150 ease-leame hover:border-vino active:scale-[0.97]"
+                            >
+                              {chat.quote.emailLabel}
+                            </a>
+                          )}
                           <button
                             type="button"
                             onClick={() => copy(m.id, m.summary!)}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-200 ease-leame active:scale-[0.97]"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-vino/35 px-5 text-sm font-medium text-vino transition-[transform,border-color] duration-150 ease-leame hover:border-vino active:scale-[0.97]"
                           >
                             <svg
                               aria-hidden
@@ -472,12 +580,6 @@ export default function Chat() {
                               ? chat.quote.copiedLabel
                               : chat.quote.copyLabel}
                           </button>
-                          <a
-                            href={`mailto:${contact.email}?subject=${encodeURIComponent("Cotización")}&body=${encodeURIComponent(m.summary)}`}
-                            className="inline-flex min-h-11 items-center rounded-full border border-vino/35 px-5 text-sm font-medium text-vino transition-[transform,border-color] duration-200 ease-leame hover:border-vino active:scale-[0.97]"
-                          >
-                            {chat.quote.emailLabel}
-                          </a>
                         </div>
                       </div>
                     )}
@@ -526,10 +628,12 @@ export default function Chat() {
                 focusInput();
                 c.onSelect();
               }}
-              className={`min-h-11 rounded-full border px-4 text-sm transition-[transform,background-color,border-color] duration-200 ease-leame active:scale-[0.97] ${
-                c.subtle
-                  ? "border-tinta/15 text-tinta/80 hover:border-tinta/40 hover:text-tinta"
-                  : "border-vino/25 text-vino hover:border-vino/60 hover:bg-crema"
+              className={`min-h-11 rounded-full border px-4 text-sm transition-[transform,background-color,border-color] duration-150 ease-leame active:scale-[0.97] ${
+                c.primary
+                  ? "border-vino bg-vino font-medium text-crema hover:bg-vino-profundo"
+                  : c.subtle
+                    ? "border-tinta/15 text-tinta/80 hover:border-tinta/40 hover:text-tinta"
+                    : "border-vino/25 text-vino hover:border-vino/60 hover:bg-crema"
               }`}
             >
               {c.label}

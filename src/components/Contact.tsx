@@ -7,19 +7,38 @@ import RevealText from "./RevealText";
 import SectionLabel from "./SectionLabel";
 import { useScrollReveal } from "./useScrollReveal";
 import { contact, contactSection, ui } from "@/content/site";
-import { requestQuote } from "@/lib/motion";
 
 export default function Contact() {
   const ref = useRef<HTMLElement>(null);
   useScrollReveal(ref);
 
+  // Dato principal en grande: el correo cuando ya sea el real; mientras
+  // tanto, Instagram (el correo de ejemplo nunca se muestra).
+  const main = contact.emailReady
+    ? {
+        label: ui.emailLabel,
+        value: contact.email,
+        href: `mailto:${contact.email}`,
+        external: false,
+      }
+    : {
+        label: ui.instagramLabel,
+        value: `@${contact.instagram}`,
+        href: contact.instagramUrl,
+        external: true,
+      };
+
   const details = [
-    {
-      label: ui.instagramLabel,
-      value: `@${contact.instagram}`,
-      href: contact.instagramUrl,
-      external: true,
-    },
+    ...(contact.emailReady
+      ? [
+          {
+            label: ui.instagramLabel,
+            value: `@${contact.instagram}`,
+            href: contact.instagramUrl,
+            external: true,
+          },
+        ]
+      : []),
     { label: ui.studioLabel, value: contact.city },
   ];
 
@@ -52,11 +71,9 @@ export default function Contact() {
                 {contactSection.intro}
               </p>
               <div data-reveal className="mt-8">
-                <Button
-                  href="#conversemos"
-                  tone="light"
-                  onClick={() => requestQuote()}
-                >
+                {/* Alternativa directa al chat: abre la conversación en Instagram
+                    (no regresa a la sección anterior). */}
+                <Button href={contact.instagramDm} tone="light" external>
                   {contactSection.cta}
                 </Button>
               </div>
@@ -71,22 +88,25 @@ export default function Contact() {
               className="absolute inset-x-0 top-0 h-px bg-tinta/15"
             />
             <div className="lg:col-span-8">
-              <p data-reveal className="eyebrow text-tinta/70">
-                {ui.emailLabel}
+              <p data-reveal className="eyebrow text-tinta/75">
+                {main.label}
               </p>
               <a
                 data-reveal
-                href={`mailto:${contact.email}`}
+                href={main.href}
+                {...(main.external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
                 className="group relative mt-3 inline-block py-1 font-display text-[clamp(1.7rem,4.6vw,3.6rem)] leading-tight break-all text-vino italic sm:break-normal"
               >
-                {contact.email}
+                {main.value}
                 <span
                   aria-hidden
                   className="absolute bottom-0 left-0 h-[2px] w-full bg-vino/25"
                 />
                 <span
                   aria-hidden
-                  className="absolute bottom-0 left-0 h-[2px] w-full origin-right scale-x-0 bg-vino transition-transform duration-700 ease-leame group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100"
+                  className="absolute bottom-0 left-0 h-[2px] w-full origin-right scale-x-0 bg-vino transition-transform duration-300 ease-leame group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100"
                 />
               </a>
             </div>
@@ -94,7 +114,7 @@ export default function Contact() {
             <dl className="grid grid-cols-2 gap-6 lg:col-span-4 lg:pb-2">
               {details.map((d) => (
                 <div key={d.label} data-reveal>
-                  <dt className="eyebrow text-tinta/70">{d.label}</dt>
+                  <dt className="eyebrow text-tinta/75">{d.label}</dt>
                   <dd className="mt-1 text-lg">
                     {d.href ? (
                       <a

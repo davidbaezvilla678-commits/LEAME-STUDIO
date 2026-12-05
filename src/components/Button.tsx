@@ -1,13 +1,5 @@
 "use client";
 
-import { useRef } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "framer-motion";
-
 type Variant = "solid" | "outline";
 type Size = "md" | "sm";
 type Tone = "dark" | "light";
@@ -26,18 +18,20 @@ type Props = {
 
 const styles: Record<Tone, Record<Variant, string>> = {
   dark: {
-    solid: "bg-rosa text-tinta",
-    outline: "border border-crema/45 text-crema hover:border-crema",
+    solid: "bg-rosa text-tinta hover:bg-crema",
+    outline:
+      "border border-crema/45 text-crema hover:border-crema hover:bg-crema/10",
   },
   light: {
-    solid: "bg-vino text-crema",
-    outline: "border border-vino/40 text-vino hover:border-vino",
+    solid: "bg-vino text-crema hover:bg-vino-profundo",
+    outline:
+      "border border-vino/40 text-vino hover:border-vino hover:bg-vino/5",
   },
 };
 
 /**
- * Botón con efecto magnético sutil (sigue al puntero unos px),
- * estado de presión a scale 0.97 y texto que rueda al pasar el cursor.
+ * Botón de la marca: al pasar el cursor cambia de color (200 ms) y al
+ * presionarlo se hunde un poco (scale 0.97), para sentir que respondió.
  */
 export default function Button({
   href,
@@ -49,50 +43,16 @@ export default function Button({
   external,
   size = "md",
 }: Props) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 260, damping: 18, mass: 0.5 });
-
-  const onMove = (e: React.PointerEvent) => {
-    if (reduce || e.pointerType !== "mouse" || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.22);
-    y.set((e.clientY - (r.top + r.height / 2)) * 0.3);
-  };
-  const reset = () => {
-    x.set(0);
-    y.set(0);
-  };
-
   return (
-    <motion.a
-      ref={ref}
+    <a
       href={href}
       onClick={onClick}
-      onPointerMove={onMove}
-      onPointerLeave={reset}
-      style={{ x: sx, y: sy }}
-      whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`group relative inline-flex items-center justify-center overflow-hidden rounded-full font-medium tracking-[0.02em] transition-colors duration-300 ${
+      className={`relative inline-flex items-center justify-center rounded-full font-medium tracking-[0.02em] transition-[color,background-color,border-color,transform] duration-200 ease-leame active:scale-[0.97] active:duration-100 ${
         size === "sm" ? "min-h-11 px-5 text-sm" : "min-h-12 px-7 text-[0.95rem]"
       } ${styles[tone][variant]} ${className}`}
     >
-      <span className="relative block overflow-hidden">
-        <span className="block transition-transform duration-500 ease-leame group-hover:-translate-y-full">
-          {children}
-        </span>
-        <span
-          aria-hidden
-          className="absolute inset-0 block translate-y-full transition-transform duration-500 ease-leame group-hover:translate-y-0"
-        >
-          {children}
-        </span>
-      </span>
-    </motion.a>
+      {children}
+    </a>
   );
 }

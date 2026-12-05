@@ -24,11 +24,19 @@ export const siteUrl = "https://leame-studio.vercel.app";
 const email = "hola@ejemplo.com";
 const instagram = "leame_creative"; // sin la @
 const city = "Querétaro, México";
+// Mientras el correo sea el de ejemplo, la página no lo muestra ni ofrece
+// "Abrir en mi correo" (así nadie manda cotizaciones a un buzón ajeno).
+// Se activa solo al poner el correo real arriba.
+const emailReady = !email.endsWith("@ejemplo.com");
+// Abre directo la conversación por mensaje en Instagram (no solo el perfil).
+const instagramDm = `https://ig.me/m/${instagram}`;
 
 export const contact = {
   email,
+  emailReady,
   instagram,
   instagramUrl: `https://www.instagram.com/${instagram}/`,
+  instagramDm,
   city,
   // Zona horaria de la ciudad: se usa para el reloj "hora local".
   timeZone: "America/Mexico_City",
@@ -64,7 +72,7 @@ export const ui = {
   menuOpen: "Menú",
   menuClose: "Cerrar",
   menuTitle: "Navegación",
-  heroMeta: "Branding · Marketing · Content",
+  heroMeta: "Branding · Marketing · Contenido",
   serviceIncludes: "Incluye",
   instagramLabel: "Instagram",
   studioLabel: "Estudio",
@@ -232,20 +240,21 @@ export const process = [
 export const contactSection = {
   label: "Contacto",
   title: "Cuéntanos la *historia* de tu marca.",
-  intro:
-    "Escríbenos por correo o por Instagram con lo que tienes en mente. El estudio te responde con una cotización a la medida de tu proyecto.",
-  cta: "Pedir cotización",
+  intro: emailReady
+    ? "¿Prefieres escribir directo? Mándanos un correo o un DM en Instagram con lo que tienes en mente. El estudio te responde con una cotización a la medida de tu proyecto."
+    : "¿Prefieres escribir directo? Mándanos un DM en Instagram con lo que tienes en mente. El estudio te responde con una cotización a la medida de tu proyecto.",
+  cta: "Escribir por DM",
 };
 
 /* ── Conversemos (chat) ───────────────────────────────────── */
 export const chatSection = {
-  label: "Conversemos",
+  label: "Cotiza aquí",
   title: "Conversemos",
   script: "Ideas speak louder here.",
   // Texto para lectores de pantalla del auricular que cuelga en la sección.
   handset: "Descolgar el teléfono: empezar una cotización",
   intro:
-    "Resuelve tus dudas rápidas aquí o arma el resumen de tu proyecto en cuatro preguntas. Después lo envías al estudio por correo o por DM.",
+    "Resuelve tus dudas rápidas aquí o arma el resumen de tu proyecto en cuatro preguntas. Al final lo mandas al estudio con un toque.",
   note: "Respuestas preparadas por el estudio. No es inteligencia artificial y no guarda tus datos.",
 };
 
@@ -349,19 +358,36 @@ export const chat = {
         "ubicacion",
         "donde",
         "queretaro",
-        "telefono",
-        "whatsapp",
         "escribir",
       ],
-      reply: {
-        text: `Escríbenos a ${email} o mándanos DM en Instagram a @${instagram}. Estamos en ${city}.`,
-        links: [
-          { label: email, href: `mailto:${email}` },
-          {
-            label: `@${instagram}`,
-            href: `https://www.instagram.com/${instagram}/`,
+      reply: emailReady
+        ? {
+            text: `Escríbenos a ${email} o mándanos DM en Instagram a @${instagram}. Estamos en ${city}.`,
+            links: [
+              { label: email, href: `mailto:${email}` },
+              { label: `DM a @${instagram}`, href: instagramDm },
+            ],
+          }
+        : {
+            text: `Mándanos un DM en Instagram a @${instagram}. Estamos en ${city}.`,
+            links: [{ label: `DM a @${instagram}`, href: instagramDm }],
           },
-        ],
+    },
+    {
+      id: "whatsapp",
+      label: null,
+      keywords: [
+        "whatsapp",
+        "whats",
+        "telefono",
+        "llamar",
+        "llamada",
+        "celular",
+        "numero",
+      ],
+      reply: {
+        text: `Por ahora el estudio atiende por mensaje directo en Instagram (@${instagram}): así te responde con todo por escrito. Si quieres, armamos aquí el resumen de tu proyecto y lo mandas con un toque.`,
+        links: [{ label: `DM a @${instagram}`, href: instagramDm }],
       },
     },
     {
@@ -435,22 +461,17 @@ export const chat = {
 
   fallback: {
     text: "Esa pregunta la responde mejor el estudio directamente. Si quieres, armamos un resumen de tu proyecto para que se lo envíes.",
-    cta: "Armar resumen",
+    cta: "Armar mi cotización",
   },
 
   /** Flujo guiado de cotización: 4 preguntas y un resumen final. */
   quote: {
     start:
-      "Va. Te hago cuatro preguntas y al final te doy un resumen para enviar al estudio. Escribe «cancelar» si quieres salir.",
+      "Va. Son cuatro preguntas y al final lo mandas al estudio con un toque. Escribe «cancelar» si quieres salir.",
     startWithService: (service: string) =>
       `Perfecto, armemos tu cotización de ${service}. Son tres preguntas rápidas. Escribe «cancelar» si quieres salir.`,
+    // Primero lo que se responde con un toque; el nombre al final.
     steps: [
-      { key: "nombre", label: "Nombre", question: "¿Cómo te llamas?" },
-      {
-        key: "negocio",
-        label: "Negocio",
-        question: "¿Cómo se llama tu negocio y a qué se dedica?",
-      },
       {
         key: "servicio",
         label: "Servicio",
@@ -458,11 +479,33 @@ export const chat = {
         options: [...services.map((s) => s.title), "Varios / aún no sé"],
       },
       {
+        key: "negocio",
+        label: "Negocio",
+        question: "¿Cómo se llama tu negocio y a qué se dedica?",
+      },
+      {
         key: "objetivo",
         label: "Objetivo y fechas",
         question: "¿Qué quieres lograr y para cuándo te gustaría tenerlo?",
       },
+      {
+        key: "nombre",
+        label: "Nombre",
+        question: "Por último, ¿cómo te llamas?",
+      },
     ],
+    // "Pregunta 2 de 4", sobre cada pregunta.
+    progress: (n: number, total: number) => `Pregunta ${n} de ${total}`,
+    backLabel: "Corregir la anterior",
+    // Si alguien escribe "cuánto cuesta un logo", la cotización arranca con
+    // el servicio ya elegido. Palabras sin acentos y en minúsculas.
+    serviceKeywords: {
+      Branding: ["logo", "branding", "identidad", "imagen de marca"],
+      Marketing: ["marketing", "estrategia"],
+      "Social media": ["redes", "social", "publicacion", "post", "feed"],
+      "Content creation": ["foto", "fotografia", "contenido", "video"],
+      "Dirección creativa": ["direccion creativa"],
+    } as Record<string, string[]>,
     cancelLabel: "Cancelar",
     cancelKeywords: ["cancelar", "salir", "olvidalo", "detener"],
     cancelled: "Sin problema, lo dejamos aquí. ¿Te ayudo con algo más?",
@@ -470,8 +513,11 @@ export const chat = {
     summaryHeader: "Hola, LÉAME. Me gustaría cotizar un proyecto.",
     copyLabel: "Copiar resumen",
     copiedLabel: "Resumen copiado",
-    emailLabel: "Abrir en mi correo",
-    sendHint: `Cópialo y envíalo a ${email} o por DM a @${instagram}. El estudio te responde con la cotización y las fechas.`,
+    emailLabel: "Enviar por correo",
+    dmLabel: "Enviar por DM",
+    sendHint: emailReady
+      ? "«Enviar por DM» copia el resumen y abre la conversación en Instagram: solo pégalo y envíalo. También puedes mandarlo por correo. Te responden con la cotización y las fechas."
+      : "«Enviar por DM» copia el resumen y abre la conversación con el estudio en Instagram: solo pégalo y envíalo. Te responden con la cotización y las fechas.",
     restartLabel: "Empezar de nuevo",
     // Si alguien pide cotizar con una cotización a medias:
     restartQuestion: "Ya tienes una cotización en curso. ¿Empezamos de nuevo?",

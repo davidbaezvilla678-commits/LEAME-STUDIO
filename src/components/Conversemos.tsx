@@ -24,12 +24,7 @@ export default function Conversemos() {
       <div
         aria-hidden
         className="pointer-events-none absolute -right-[20vw] -bottom-[30vw] aspect-square w-[60vw] min-w-[420px] rounded-full border border-rosa/15"
-      >
-        {/* Punto que recorre el anillo (al revés que el del inicio) */}
-        <span className="orbit-slow absolute inset-0 [animation-direction:reverse]">
-          <span className="absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rosa/70" />
-        </span>
-      </div>
+      />
       {/* Auricular colgando: en escritorio entre el título y el chat,
           en celular a la derecha del título. */}
       <Handset
@@ -54,7 +49,7 @@ export default function Conversemos() {
           <RevealText
             id="conversemos-title"
             text={chatSection.title}
-            className="mt-6 font-display text-[clamp(2.8rem,7vw,6.2rem)] leading-[1] font-normal tracking-[-0.015em]"
+            className="mt-6 font-display text-[clamp(2.8rem,7vw,6.2rem)] leading-[1] font-normal tracking-[-0.015em] lg:text-[clamp(2.8rem,5.6vw,6.2rem)]"
           />
           <p className="mt-4 font-script text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-rosa">
             <WriteOn>{chatSection.script}</WriteOn>
@@ -72,7 +67,14 @@ export default function Conversemos() {
             {chatSection.note}
           </p>
         </div>
-        <div data-reveal className="lg:col-span-6 lg:col-start-7">
+        {/* Los botones "Pedir cotización" traen hasta aquí (#chat), con margen
+            para la barra superior, para que se vea la pregunta del chat. */}
+        <div
+          id="chat"
+          data-scroll-offset="96"
+          data-reveal
+          className="scroll-mt-24 lg:col-span-6 lg:col-start-7"
+        >
           <Chat />
         </div>
       </div>

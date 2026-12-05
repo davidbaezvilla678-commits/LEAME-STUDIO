@@ -5,7 +5,6 @@ import { animate, stagger } from "framer-motion";
 import Button from "./Button";
 import Envelope from "./Envelope";
 import WriteOn from "./WriteOn";
-import LocalTime from "./LocalTime";
 import { brand, contact, hero, ui } from "@/content/site";
 import { getGsap, MOTION_OK } from "@/lib/gsap";
 import {
@@ -191,11 +190,29 @@ export default function Hero() {
             duration: 1.2,
             ease: "power3.out",
           });
+          // Se detiene con el cursor encima del sello (WCAG 2.2.2).
+          const stamp = ring.closest("svg") ?? ring;
+          let active = true;
+          let held = false;
+          const hold = () => {
+            held = true;
+            spin.pause();
+          };
+          const release = () => {
+            held = false;
+            if (active) spin.play();
+          };
+          stamp.addEventListener("pointerenter", hold);
+          stamp.addEventListener("pointerleave", release);
           ScrollTrigger.create({
             trigger: el,
             start: "top top",
             end: "bottom top",
-            onToggle: (self) => (self.isActive ? spin.play() : spin.pause()),
+            onToggle: (self) => {
+              active = self.isActive;
+              if (active && !held) spin.play();
+              else spin.pause();
+            },
             onUpdate: (self) => {
               const v = self.getVelocity();
               if (v !== 0) direction = v > 0 ? 1 : -1;
@@ -203,37 +220,9 @@ export default function Hero() {
               settle(direction);
             },
           });
-        },
-        el,
-      );
-
-      /* Inclinación 3D del sobre siguiendo al cursor. */
-      mm.add(
-        `${MOTION_OK} and (pointer: fine)`,
-        () => {
-          const tilt = el.querySelector<HTMLElement>("[data-tilt]");
-          if (!tilt) return;
-          gsap.set(tilt, { transformPerspective: 900 });
-          const opts = { duration: 0.9, ease: "power3.out" };
-          const rx = gsap.quickTo(tilt, "rotationX", opts);
-          const ry = gsap.quickTo(tilt, "rotationY", opts);
-          const move = (e: PointerEvent) => {
-            const r = tilt.getBoundingClientRect();
-            const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
-            const dy =
-              (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
-            ry(Math.max(-1, Math.min(1, dx)) * 14);
-            rx(Math.max(-1, Math.min(1, dy)) * -10);
-          };
-          const leave = () => {
-            rx(0);
-            ry(0);
-          };
-          el.addEventListener("pointermove", move, { passive: true });
-          el.addEventListener("pointerleave", leave);
           return () => {
-            el.removeEventListener("pointermove", move);
-            el.removeEventListener("pointerleave", leave);
+            stamp.removeEventListener("pointerenter", hold);
+            stamp.removeEventListener("pointerleave", release);
           };
         },
         el,
@@ -259,12 +248,7 @@ export default function Hero() {
         data-parallax="ring"
         aria-hidden
         className="pointer-events-none absolute top-[12%] -left-[18vw] -z-10 aspect-square w-[46vw] min-w-[320px] rounded-full border border-rosa/20"
-      >
-        {/* Punto que recorre el anillo */}
-        <span className="orbit-slow absolute inset-0">
-          <span className="absolute top-0 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rosa/80" />
-        </span>
-      </div>
+      ></div>
 
       <div
         data-hero-content
@@ -307,11 +291,7 @@ export default function Hero() {
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <span data-hero-reveal="cta" className="inline-block">
-              <Button
-                href="#conversemos"
-                onClick={() => requestQuote()}
-                className="btn-shine"
-              >
+              <Button href="#chat" onClick={() => requestQuote()}>
                 {hero.primaryCta}
               </Button>
             </span>
@@ -325,12 +305,7 @@ export default function Hero() {
 
         <div className="flex justify-center lg:col-span-5 lg:justify-end">
           <div data-hero-reveal="art">
-            {/* El sobre se inclina siguiendo al cursor (solo escritorio) */}
-            <div data-tilt>
-              <div className="float-slow">
-                <Envelope />
-              </div>
-            </div>
+            <Envelope />
           </div>
         </div>
       </div>
@@ -339,11 +314,7 @@ export default function Hero() {
         data-hero-reveal="meta"
         className="mx-auto mt-14 flex w-full max-w-[1400px] items-end justify-between px-5 text-crema/70 sm:px-8 lg:absolute lg:inset-x-0 lg:bottom-8 lg:mt-0 lg:px-12"
       >
-        <p className="eyebrow flex items-center gap-3">
-          {contact.city}
-          <span aria-hidden className="live-dot size-1 rounded-full bg-rosa" />
-          <LocalTime />
-        </p>
+        <p className="eyebrow">{contact.city}</p>
         <p className="eyebrow hidden sm:block">{ui.heroMeta}</p>
       </div>
     </section>

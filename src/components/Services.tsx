@@ -98,15 +98,17 @@ export default function Services() {
               {/* Al pasar: un velo vino muy tenue entra desde la izquierda */}
               <span
                 aria-hidden
-                className="absolute inset-0 -z-10 origin-left scale-x-0 bg-vino/[0.035] transition-transform duration-700 ease-leame group-hover:scale-x-100 group-data-[active=true]:scale-x-100"
+                className="absolute inset-0 -z-10 origin-left scale-x-0 bg-vino/[0.035] transition-transform duration-[400ms] ease-leame group-hover:scale-x-100 group-data-[active=true]:scale-x-100"
               />
               <div className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-5 py-9 lg:grid-cols-12 lg:items-baseline lg:gap-x-8 lg:py-12">
-                <span className="font-display text-lg text-vino/80 italic tabular-nums transition-transform duration-700 ease-leame group-data-[active=true]:translate-x-1.5 lg:col-span-1 lg:group-hover:translate-x-3">
+                <span className="font-display text-lg text-vino/80 italic tabular-nums transition-transform duration-[400ms] ease-leame group-data-[active=true]:translate-x-1.5 lg:col-span-1 lg:group-hover:translate-x-3">
                   {String(i + 1).padStart(2, "0")}
                 </span>
 
                 <h3 className="font-display text-[clamp(2rem,4.6vw,3.9rem)] leading-[1] font-normal text-vino lg:col-span-5">
-                  <span className="inline-block transition-transform duration-700 ease-leame group-hover:translate-x-3 group-focus-within:translate-x-3 group-data-[active=true]:translate-x-3 lg:group-hover:translate-x-6 lg:group-focus-within:translate-x-6">
+                  {/* block (no inline-block): así la línea base de la fila es la del
+                      primer renglón del título y el número no se desalinea. */}
+                  <span className="block transition-transform duration-[400ms] ease-leame group-hover:translate-x-3 group-focus-within:translate-x-3 group-data-[active=true]:translate-x-3 lg:group-hover:translate-x-6 lg:group-focus-within:translate-x-6">
                     {s.title}
                   </span>
                 </h3>
@@ -136,16 +138,16 @@ export default function Services() {
 
                 <div className="col-start-2 lg:col-span-2 lg:col-start-auto lg:justify-self-end">
                   <a
-                    href="#conversemos"
+                    href="#chat"
                     onClick={() => requestQuote(s.title)}
                     aria-label={`${servicesSection.cta} ${s.title}`}
-                    className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-sm font-medium tracking-[0.04em] text-vino transition-opacity duration-500 ease-leame lg:opacity-70 lg:group-hover:opacity-100 lg:focus:opacity-100"
+                    className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-sm font-medium tracking-[0.04em] text-vino transition-opacity duration-300 ease-leame lg:opacity-70 lg:group-hover:opacity-100 lg:focus:opacity-100"
                   >
                     {servicesSection.cta}
                     <svg
                       aria-hidden
                       viewBox="0 0 20 10"
-                      className="h-2.5 w-5 transition-transform duration-500 ease-leame group-hover:translate-x-1 group-data-[active=true]:translate-x-1.5"
+                      className="h-2.5 w-5 transition-transform duration-300 ease-leame group-hover:translate-x-1 group-data-[active=true]:translate-x-1.5"
                     >
                       <path
                         d="M0 5h18M14 1l4 4-4 4"
@@ -159,7 +161,7 @@ export default function Services() {
               </div>
               <span
                 aria-hidden
-                className="absolute -bottom-[2px] left-0 h-[3px] w-full origin-left scale-x-0 bg-rosa transition-transform duration-700 ease-leame group-hover:scale-x-100 group-focus-within:scale-x-100 group-data-[active=true]:scale-x-100"
+                className="absolute -bottom-[2px] left-0 h-[3px] w-full origin-left scale-x-0 bg-rosa transition-transform duration-[400ms] ease-leame group-hover:scale-x-100 group-focus-within:scale-x-100 group-data-[active=true]:scale-x-100"
               />
             </li>
           ))}

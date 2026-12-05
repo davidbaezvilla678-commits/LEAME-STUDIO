@@ -54,23 +54,11 @@ export default function Handset({
         cordEl.style.transform = `scaleY(${spring.s})`;
         btn.style.transform = `translateY(${(spring.s - 1) * cord}px)`;
       };
-      let idle: gsap.core.Tween | undefined;
-      const bob = () => {
-        idle = gsap.to(spring, {
-          s: 1.035,
-          duration: 1.7,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-          onUpdate: apply,
-        });
-      };
       // Rebote: parte de `from` y oscila hasta el largo normal.
       const bounce = (from: number, strength = 0.3) => {
-        idle?.kill();
         gsap.killTweensOf(spring);
         gsap
-          .timeline({ onComplete: bob })
+          .timeline()
           .to(spring, {
             s: from,
             duration: 0.16,
@@ -96,7 +84,7 @@ export default function Handset({
       });
       return () => {
         st.kill();
-        idle?.kill();
+
         gsap.killTweensOf(spring);
         tug.current = () => {};
         cordEl.style.transform = "";

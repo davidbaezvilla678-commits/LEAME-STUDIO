@@ -37,11 +37,30 @@ export default function Marquee() {
           ease: "power3.out",
         });
 
+        // Se detiene mientras el cursor está encima (WCAG 2.2.2: poder
+        // pausar lo que se mueve solo).
+        let active = false;
+        let held = false;
+        const hold = () => {
+          held = true;
+          loop.pause();
+        };
+        const release = () => {
+          held = false;
+          if (active) loop.play();
+        };
+        el.addEventListener("pointerenter", hold);
+        el.addEventListener("pointerleave", release);
+
         ScrollTrigger.create({
           trigger: el,
           start: "top bottom",
           end: "bottom top",
-          onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+          onToggle: (self) => {
+            active = self.isActive;
+            if (active && !held) loop.play();
+            else loop.pause();
+          },
           onUpdate: (self) => {
             const v = self.getVelocity(); // px por segundo
             if (v !== 0) direction = v > 0 ? 1 : -1;
@@ -50,6 +69,10 @@ export default function Marquee() {
             settle(direction); // y vuelve suave a la velocidad normal
           },
         });
+        return () => {
+          el.removeEventListener("pointerenter", hold);
+          el.removeEventListener("pointerleave", release);
+        };
       });
     }, 400);
     return () => {

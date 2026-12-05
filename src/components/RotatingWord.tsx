@@ -31,10 +31,16 @@ export default function RotatingWord({
     if (words.length < 2 || prefersReducedMotion()) return;
     let timer = 0;
     let visible = false;
+    // Da dos vueltas y se queda en la primera palabra: lo que se mueve
+    // solo no debe moverse para siempre (WCAG 2.2.2).
+    let changes = 0;
+    const max = words.length * 2;
     const start = () => {
-      if (timer || !visible || document.hidden) return;
+      if (timer || !visible || document.hidden || changes >= max) return;
       timer = window.setInterval(() => {
+        changes += 1;
         setTick((t) => t + 1);
+        if (changes >= max) stop();
       }, interval);
     };
     const stop = () => {

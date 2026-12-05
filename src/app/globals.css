@@ -52,6 +52,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Evita renglones finales con una sola palabra. */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
   html,
   body {
     overflow-x: clip; /* nunca scroll horizontal */
@@ -195,108 +202,6 @@
   }
 }
 
-/* Hero vivo: el sobre flota y un punto rosa recorre el anillo.
-   Solo transform; con "reducir movimiento" no corre. */
-@keyframes float {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(0, -12px, 0) rotate(0.8deg);
-  }
-}
-@keyframes orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .float-slow {
-    animation: float 4.8s ease-in-out infinite alternate;
-  }
-  .orbit-slow {
-    animation: orbit 48s linear infinite;
-  }
-}
-
-/* ── Micro-detalles vivos ─────────────────────────────────── */
-
-/* Reloj: los dos puntos laten una vez por segundo (solo opacidad,
-   también con "reducir movimiento"). */
-@keyframes colon {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  55%,
-  95% {
-    opacity: 0.25;
-  }
-}
-.clock-colon {
-  animation: colon 2s steps(1, end) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .clock-colon {
-    animation: colon 2s ease-in-out infinite !important;
-  }
-}
-
-/* Punto "en vivo" junto a la hora: una onda rosa sale cada pocos segundos. */
-@keyframes ripple {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  70%,
-  100% {
-    transform: scale(4.5);
-    opacity: 0;
-  }
-}
-.live-dot {
-  position: relative;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .live-dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    background: var(--color-rosa);
-    animation: ripple 2.8s var(--ease-leame) infinite;
-  }
-}
-
-/* Botón principal: un brillo cruza cada ~7 s, como luz sobre papel. */
-@keyframes shine {
-  0% {
-    transform: translateX(-130%) skewX(-18deg);
-  }
-  22%,
-  100% {
-    transform: translateX(230%) skewX(-18deg);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .btn-shine::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 45%;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(255 255 255 / 0.38),
-      transparent
-    );
-    transform: translateX(-130%) skewX(-18deg);
-    animation: shine 7s var(--ease-leame) 3.2s infinite;
-  }
-}
-
 /* "Volver arriba": la flecha sube y regresa al pasar el cursor. */
 @keyframes nudge-up {
   0%,
@@ -307,7 +212,7 @@
     transform: translateY(-5px);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .group:hover .arrow-up,
   .group:focus-visible .arrow-up {
     animation: nudge-up 0.9s var(--ease-leame) infinite;
@@ -353,7 +258,15 @@
   .handset-swing {
     animation: swing 3.4s ease-in-out infinite alternate;
   }
-  .group:hover > .handset-ring,
+}
+/* El timbre al pasar el cursor solo con mouse: en celular el "hover" se
+   queda pegado después de tocar. Con teclado (foco) suena siempre. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .group:hover > .handset-ring {
+    animation: ring 0.9s ease-in-out;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
   .group:focus-visible > .handset-ring {
     animation: ring 0.9s ease-in-out;
   }

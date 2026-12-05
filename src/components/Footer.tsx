@@ -98,14 +98,17 @@ export default function Footer() {
             <div className="lg:col-span-2">
               <p className="eyebrow text-crema/60">{ui.footerContact}</p>
               <ul className="mt-4">
-                <li>
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className={`${linkClass} break-all`}
-                  >
-                    <span className="link-draw">{contact.email}</span>
-                  </a>
-                </li>
+                {/* El correo de ejemplo no se muestra; aparece al poner el real. */}
+                {contact.emailReady && (
+                  <li>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className={`${linkClass} break-all`}
+                    >
+                      <span className="link-draw">{contact.email}</span>
+                    </a>
+                  </li>
+                )}
                 <li>
                   <a
                     href={contact.instagramUrl}
@@ -118,10 +121,7 @@ export default function Footer() {
                 </li>
                 <li className="flex min-h-11 items-center gap-2 text-crema/85">
                   {contact.city.split(",")[0]}
-                  <span
-                    aria-hidden
-                    className="live-dot size-1 rounded-full bg-rosa"
-                  />
+                  <span aria-hidden className="size-1 rounded-full bg-rosa" />
                   <LocalTime />
                 </li>
               </ul>
