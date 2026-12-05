@@ -105,7 +105,7 @@ node tools/qa/a11y.js                                 # axe: escritorio, celular
 - Lighthouse: `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx -y lighthouse@13.6.0 <url>`.
 
 ### Historial de commits (más reciente arriba)
-- *(este)* Sección Presentación con el video + carpeta `video/` + `tools/qa/` + este archivo
+- `7893074` Sección Presentación con el video + carpeta `video/` + `tools/qa/` + este archivo
 - `e278d46` Regresar Propuestas con imágenes nuevas en mejor calidad
 - `9fd740a` Quitar la sección Propuestas por ahora
 - `98a7e5d` Propuestas: portadas tipográficas (rechazadas: "No me gustan así")
