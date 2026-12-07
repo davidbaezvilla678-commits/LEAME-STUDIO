@@ -2,7 +2,7 @@
 
 > **Para el nuevo chat:** pega este archivo completo como primer mensaje (o súbelo) y di:
 > *"Este es el contexto de mi proyecto. Léelo todo antes de hacer nada y sigue las reglas."*
-> Actualizado el 5 de diciembre de 2026.
+> Actualizado el 7 de diciembre de 2026.
 
 ---
 
@@ -13,7 +13,7 @@
 3. Repositorio: **github.com/davidbaezvilla678-commits/LEAME-STUDIO** (antes `leame-studio`, redirige), rama `main`.
 4. Stack: Next.js 16 (App Router) + TypeScript + Tailwind 4 + GSAP/ScrollTrigger + Lenis (+ Framer Motion en partes).
 5. Todo el texto editable vive en **`src/content/site.ts`**.
-6. El correo es un **placeholder** (`hola@ejemplo.com`) en un solo lugar de `site.ts`; el real está pendiente.
+6. El correo es un **placeholder** (`hola@ejemplo.com`) en un solo lugar de `site.ts`. **La página no muestra ningún correo** mientras sea el de ejemplo (`contact.emailReady`); el contacto va por **DM de Instagram** (`contact.instagramDm`). Al poner el real, reaparece solo.
 7. Hay un **video de presentación** hecho con Remotion en la carpeta `video/` (versión final aprobada: "Marca", v3).
 8. Ese video ya está **en la página**, en la sección "Presentación", justo después del inicio.
 9. Falta: correo real, música del video, confirmar el eslogan del pie y tareas de seguridad de la dueña (ver §9).
@@ -28,7 +28,9 @@
 - **No usar imágenes de terceros** (ni Jacquemus, Skims, Summer Fridays ni ninguna otra marca).
 - **AurorA, Mōra Matcha y "campaña LÉAME" son CONCEPTOS del estudio, nunca clientes.** Siempre se presentan como "Concepto" / "No son clientes".
 - El correo es placeholder (`hola@ejemplo.com`) y vive **en un solo lugar**: `src/content/site.ts` → `const email`.
-- **No cambiar la identidad visual ni las animaciones que funcionan bien**: el sobre del que sale la carta, el cambio de color vino → crema ligado al scroll, la cursiva rosa como acento, el matasellos giratorio, el auricular que rebota.
+- Identidad que se conserva: el sobre del que sale la carta, el cambio de color vino → crema ligado al scroll (ahora como "cortina"), la cursiva rosa como acento, el matasellos giratorio, el auricular que descuelga.
+- El 7 dic el usuario autorizó: *"Todo lo que sea necesario para que la página se vea mejor, sin importar que choque con mis ideas, solo muéstrame cómo se va a ver antes de que lo hagas."* → **Siempre mostrar antes/después (capturas + preview de Vercel en una rama) y NO publicar en `main` sin su aprobación.**
+- Modo de respuesta: el usuario activó **caveman** (respuestas cortas) para el chat; preguntas y opciones con frases completas.
 - Accesibilidad **WCAG AA** (foco visible, teclado, etiquetas, contraste). Responsive a **390 px sin scroll horizontal**. Animar solo **transform y opacity**. Respetar *prefers-reduced-motion*. Contenido visible aunque falle JavaScript.
 - Permiso del usuario: *"quiero que desde ahora en adelante tú empieces a usar los plugins y skills que tú quieras… eres completamente libre de usarlos"*.
 - Para videos: **no mostrar ningún correo**, no inventar clientes/cifras/testimonios, textos legibles en celular y **dentro de la zona segura de Reels**, **sin música con derechos** (dejar listo dónde poner el audio), y si falta un archivo usar un marcador y avisar cuál.
@@ -105,6 +107,8 @@ node tools/qa/a11y.js                                 # axe: escritorio, celular
 - Lighthouse: `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx -y lighthouse@13.6.0 <url>`.
 
 ### Historial de commits (más reciente arriba)
+- `7bf5cb1` Mejoras de diseño (Impeccable + Emil Kowalski) — ver §5b
+- `d221528` Vercel: ignorar solo `/video` de la raíz
 - `7893074` Sección Presentación con el video + carpeta `video/` + `tools/qa/` + este archivo
 - `e278d46` Regresar Propuestas con imágenes nuevas en mejor calidad
 - `9fd740a` Quitar la sección Propuestas por ahora
@@ -206,6 +210,20 @@ Ritmo de cortes a 120 BPM (un golpe = 15 cuadros), desenfoque de movimiento prop
 
 ---
 
+## 5b. Mejoras de diseño (7 dic, aprobadas y publicadas)
+Crítica con Impeccable (22/32) + skills de Emil Kowalski. Cambios:
+- **ToneShift como cortina**: cada capa de color sube con `y` pegada al borde superior de su sección (solo transform, scrub), con un degradado de `min(12vh,96px)`. Antes era un fundido de opacidad que dejaba texto sin contraste.
+- **"Pedir cotización" → `#chat`** (`data-scroll-offset="96"`, SmoothScroll pasa `offset` a Lenis): en celular llega a la pregunta del chat.
+- **Chat**: solo 5 chips (Cotizar en sólido); cotización = servicio (chips) → negocio → objetivo → nombre; "Pregunta n de N"; chip "Corregir la anterior"; resumen final con "Enviar por DM ↗" (copia y abre `ig.me/m/leame_creative`), "Copiar resumen" y correo solo si `emailReady`; `inferService()` ("cuánto cuesta un logo" → Branding); intento `whatsapp` que manda al DM.
+- **Sin correo visible** en ningún lado (contacto, pie, chat) mientras sea placeholder.
+- **Quitado**: inclinación 3D y brillo del hero, cursor personalizado (`Cursor.tsx` borrado), punto en órbita, flotado infinito, rebote infinito del auricular, reloj del hero y dos puntos parpadeantes, botones magnéticos/texto rodante.
+- **Botones** (`Button.tsx`): `<a>` simple, 200 ms, `active:scale-[0.97]`.
+- **WCAG 2.2.2**: cinta y matasellos se pausan con el cursor encima; la palabra que rota para tras 2 vueltas. Hovers con `@media (hover: hover)`.
+- `heroMeta` = "Branding · Marketing · Contenido"; `text-wrap: pretty` en párrafos.
+- No se hizo: lightbox de Propuestas en celular, foto/bio de la dueña (faltan datos reales), reusar respuestas previas en el chat. Se conservaron los pilares en inglés y el wordmark del pie.
+
+---
+
 ## 6. Otras entregas hechas en el chat anterior
 - Crítica de diseño y revisión de marca de la página; pulido completo (jerarquía, consistencia, WCAG 2.2 AA, Lighthouse ≥ 95).
 - Cabeceras de seguridad y SEO básico.
@@ -237,13 +255,15 @@ Ritmo de cortes a 120 BPM (un golpe = 15 cuadros), desenfoque de movimiento prop
 7. Video v2 inspirado en reels de @lazo.cya / @aguirresautomations, "más limpio, colores diferentes" → "me gustó mucho más… pero no hay identidad de la marca… que no se vea saturado".
 8. Video v3 con identidad real → "no me gusta que se ve recortada" (foto del teléfono) → corregido.
 9. "Ahora ponemos este video en la página… te lo dejo a tu criterio" + pedir este archivo de contexto.
+10. Instalar skills de Emil Kowalski + Impeccable ("sí, las dos"); activar caveman.
+11. "Todo lo que sea necesario para que la página se vea mejor… muéstrame cómo se va a ver antes" → rama `mejoras-diseno` + capturas → "por ahora quita el correo. y publícalo" → publicado (§5b).
 
 ---
 
 ## 9. Pendientes
 
 **Del usuario / la dueña**
-- [ ] **Correo real** → cambiar `const email` en `src/content/site.ts` (un solo lugar).
+- [ ] **Correo real** → cambiar `const email` en `src/content/site.ts` (un solo lugar). Al hacerlo reaparece solo en contacto, pie y chat.
 - [ ] **Música** para el video (sin derechos, ~120 BPM) → ver §4. Si se agrega a la web, poner botón de sonido.
 - [ ] **Confirmar el eslogan** "Read the brand. Think LÉAME." (`brand.slogan` en `site.ts`).
 - [ ] Seguridad: hacer el repo **privado**, activar **2FA** en GitHub y Vercel, configurar **SPF/DKIM/DMARC** cuando exista el correo con dominio.
