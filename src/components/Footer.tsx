@@ -98,7 +98,7 @@ export default function Footer() {
             <div className="lg:col-span-2">
               <p className="eyebrow text-crema/60">{ui.footerContact}</p>
               <ul className="mt-4">
-                {/* El correo de ejemplo no se muestra; aparece al poner el real. */}
+                {/* El correo aparece solo cuando se escribe en site.ts. */}
                 {contact.emailReady && (
                   <li>
                     <a

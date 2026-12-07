@@ -20,14 +20,14 @@
 export const siteUrl = "https://leame-studio.vercel.app";
 
 /* ── Contacto ─────────────────────────────────────────────── */
-// PLACEHOLDER: cambia el correo por el real del estudio.
-const email = "hola@ejemplo.com";
+// PENDIENTE: escribe aquí el correo real del estudio, entre las comillas.
+// Mientras esté vacío no aparece ningún correo en la página.
+const email: string = "";
 const instagram = "leame_creative"; // sin la @
 const city = "Querétaro, México";
-// Mientras el correo sea el de ejemplo, la página no lo muestra ni ofrece
-// "Abrir en mi correo" (así nadie manda cotizaciones a un buzón ajeno).
-// Se activa solo al poner el correo real arriba.
-const emailReady = !email.endsWith("@ejemplo.com");
+// Sin correo, la página no lo muestra ni ofrece "Enviar por correo";
+// todo el contacto va por DM de Instagram. Se activa solo al escribirlo arriba.
+const emailReady = email.trim().length > 0;
 // Abre directo la conversación por mensaje en Instagram (no solo el perfil).
 const instagramDm = `https://ig.me/m/${instagram}`;
 

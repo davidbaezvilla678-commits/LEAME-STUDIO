@@ -13,7 +13,7 @@
 3. Repositorio: **github.com/davidbaezvilla678-commits/LEAME-STUDIO** (antes `leame-studio`, redirige), rama `main`.
 4. Stack: Next.js 16 (App Router) + TypeScript + Tailwind 4 + GSAP/ScrollTrigger + Lenis (+ Framer Motion en partes).
 5. Todo el texto editable vive en **`src/content/site.ts`**.
-6. El correo es un **placeholder** (`hola@ejemplo.com`) en un solo lugar de `site.ts`. **La página no muestra ningún correo** mientras sea el de ejemplo (`contact.emailReady`); el contacto va por **DM de Instagram** (`contact.instagramDm`). Al poner el real, reaparece solo.
+6. **No hay correo**: `const email: string = ""` en `site.ts` (el usuario pidió quitar `hola@ejemplo.com` por completo, ni en el código). **La página no muestra ningún correo** mientras esté vacío (`contact.emailReady`); el contacto va por **DM de Instagram** (`contact.instagramDm`). Al poner el real, reaparece solo.
 7. Hay un **video de presentación** hecho con Remotion en la carpeta `video/` (versión final aprobada: "Marca", v3).
 8. Ese video ya está **en la página**, en la sección "Presentación", justo después del inicio.
 9. Falta: correo real, música del video, confirmar el eslogan del pie y tareas de seguridad de la dueña (ver §9).
@@ -27,7 +27,7 @@
 - **"No inventes clientes, testimonios, cifras ni precios. Si falta contenido, deja un placeholder claro."**
 - **No usar imágenes de terceros** (ni Jacquemus, Skims, Summer Fridays ni ninguna otra marca).
 - **AurorA, Mōra Matcha y "campaña LÉAME" son CONCEPTOS del estudio, nunca clientes.** Siempre se presentan como "Concepto" / "No son clientes".
-- El correo es placeholder (`hola@ejemplo.com`) y vive **en un solo lugar**: `src/content/site.ts` → `const email`.
+- El correo está **vacío** hasta tener el real y vive **en un solo lugar**: `src/content/site.ts` → `const email`. No volver a poner `hola@ejemplo.com`.
 - Identidad que se conserva: el sobre del que sale la carta, el cambio de color vino → crema ligado al scroll (ahora como "cortina"), la cursiva rosa como acento, el matasellos giratorio, el auricular que descuelga.
 - El 7 dic el usuario autorizó: *"Todo lo que sea necesario para que la página se vea mejor, sin importar que choque con mis ideas, solo muéstrame cómo se va a ver antes de que lo hagas."* → **Siempre mostrar antes/después (capturas + preview de Vercel en una rama) y NO publicar en `main` sin su aprobación.**
 - Modo de respuesta: el usuario activó **caveman** (respuestas cortas) para el chat; preguntas y opciones con frases completas.

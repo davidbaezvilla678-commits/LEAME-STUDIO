@@ -12,7 +12,7 @@ npm run dev
 
 Abre http://localhost:3000. Para producción: `npm run build` y `npm start`.
 
-> **Antes de publicar:** cambia el correo `hola@ejemplo.com` (ver abajo) y confirma el eslogan del pie.
+> **Pendiente:** escribir el correo real (ver abajo; mientras esté vacío no aparece ningún correo) y confirmar el eslogan del pie.
 
 ---
 
@@ -20,7 +20,7 @@ Abre http://localhost:3000. Para producción: `npm run build` y `npm start`.
 
 Todo está en **`src/content/site.ts`**. Abre el archivo, cambia el texto entre comillas y guarda.
 
-- **Correo:** línea `const email = "hola@ejemplo.com";` (arriba del archivo). Se actualiza en la página, el chat, el resumen de cotización y el botón "Abrir en mi correo".
+- **Correo:** línea `const email: string = "";` (arriba del archivo). Hoy está vacío y la página no muestra ningún correo. Escríbelo entre las comillas y aparece solo en contacto, pie, chat y el botón "Enviar por correo".
 - **Textos del chat:** bloque `chat`. Cada respuesta tiene su `reply.text`. La cotización está en `chat.quote`.
 - **Servicios:** bloque `services` (título, descripción y lo que incluye). El chat y las opciones de cotización se actualizan solos.
 - **Colores:** `src/app/globals.css`, bloque `@theme` (ver "Cómo cambiar los colores").
@@ -35,7 +35,7 @@ Si el proyecto está conectado a Vercel con GitHub, cada cambio que subas se pub
 
 | Quieres cambiar…                       | Busca en `site.ts`          |
 | -------------------------------------- | --------------------------- |
-| Correo (hoy es el placeholder `hola@ejemplo.com`) | `const email = …` (arriba del archivo) |
+| Correo (hoy vacío: no se muestra)      | `const email = …` (arriba del archivo) |
 | Usuario de Instagram                   | `const instagram = …`       |
 | Ciudad                                 | `const city = …`            |
 | Zona horaria del reloj "hora local" (inicio y pie) | `contact.timeZone` (hoy `America/Mexico_City`) |

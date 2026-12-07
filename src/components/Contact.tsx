@@ -13,7 +13,7 @@ export default function Contact() {
   useScrollReveal(ref);
 
   // Dato principal en grande: el correo cuando ya sea el real; mientras
-  // tanto, Instagram (el correo de ejemplo nunca se muestra).
+  // tanto, Instagram.
   const main = contact.emailReady
     ? {
         label: ui.emailLabel,
