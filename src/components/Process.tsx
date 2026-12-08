@@ -78,7 +78,6 @@ export default function Process() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-36">
             <SectionLabel
-              index="III"
               label={processSection.label}
               className="text-vino"
             />
@@ -118,12 +117,6 @@ export default function Process() {
                 className="absolute top-0 left-0 grid size-12 place-items-center overflow-hidden rounded-full border border-vino/30 bg-papel"
               >
                 <span className="absolute inset-0 rounded-full bg-vino transition-transform duration-500 ease-leame group-data-[active=false]:scale-0" />
-                <span className="relative font-display text-lg text-crema italic transition-opacity duration-500 group-data-[active=false]:opacity-0">
-                  {i + 1}
-                </span>
-                <span className="absolute font-display text-lg text-vino italic opacity-0 transition-opacity duration-500 group-data-[active=false]:opacity-100">
-                  {i + 1}
-                </span>
               </span>
               <div className="transition-transform duration-700 ease-leame group-data-[active=false]:translate-x-2">
                 <p className="eyebrow pt-1 text-vino/75">{step.pillar}</p>

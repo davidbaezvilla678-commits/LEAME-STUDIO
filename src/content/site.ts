@@ -50,8 +50,6 @@ export const brand = {
   // Línea corta del pie, bajo el logo. PENDIENTE: que la dueña la confirme.
   // Lo que va entre *asteriscos* sale en cursiva rosa.
   slogan: "Read the brand.\n*Think LÉAME.*",
-  // Texto del sello giratorio sobre el sobre del inicio (frases de su Instagram).
-  stamp: "Ideas speak louder here · Think LÉAME ·",
 };
 
 /* ── Inicio (hero) ────────────────────────────────────────── */
@@ -72,7 +70,12 @@ export const ui = {
   menuOpen: "Menú",
   menuClose: "Cerrar",
   menuTitle: "Navegación",
-  heroMeta: "Branding · Marketing · Contenido",
+  // Datos pequeños en las esquinas del inicio.
+  heroCorners: {
+    topLeft: "Creative Studio",
+    topRight: "Querétaro",
+    bottom: "Branding y marketing",
+  },
   serviceIncludes: "Incluye",
   instagramLabel: "Instagram",
   studioLabel: "Estudio",
@@ -108,7 +111,7 @@ export const presentationSection = {
   pause: "Pausar video",
   // Para lectores de pantalla: lo que se ve en el video.
   description:
-    "Video de presentación sin audio. Aparece la palabra Hola; se escribe Somos LÉAME, Creative Studio, Querétaro. Una línea dibuja un sobre, se rompe el sello y sale una tarjeta con el logo y la frase de la marca. Luego: Cada marca tiene una historia. Contamos: Branding, Marketing, Social media, Content creation y Dirección creativa. Se muestran los conceptos AurorA y Mōra Matcha, que no son clientes. Cierra con el logo, Branding · Marketing · Contenido y Escríbenos @leame_creative.",
+    "Video de presentación sin audio. Aparece la palabra Hola; se escribe Somos LÉAME, Creative Studio, Querétaro. Una línea dibuja un sobre, se rompe el sello y sale una tarjeta con el logo y la frase de la marca. Luego: Cada marca tiene una historia. Contamos: Branding, Marketing, Social media, Content creation y Dirección creativa. Se muestran los conceptos AurorA y Mōra Matcha, que no son clientes. Cierra con el logo, las palabras Branding, Marketing y Contenido, y Escríbenos @leame_creative.",
 };
 
 /* ── Servicios ────────────────────────────────────────────── */
@@ -181,7 +184,7 @@ export const proposalsSection = {
 export const proposals = [
   {
     image: "aurora",
-    kind: "Concepto · Café",
+    kind: "Concepto de café",
     name: "AurorA",
     phrase: "Transcend your ritual.",
     text: "Identidad y cuadrícula de Instagram para una marca de café: tonos tostados, luz cálida y el café como ritual.",
@@ -189,7 +192,7 @@ export const proposals = [
   },
   {
     image: "mora",
-    kind: "Concepto · Matcha",
+    kind: "Concepto de matcha",
     name: "Mōra Matcha",
     phrase: "A new kind of matcha ritual.",
     text: "Identidad y contenido para una marca de matcha: verde ceremonial, tipografía editorial y piezas que mezclan producto y frases.",

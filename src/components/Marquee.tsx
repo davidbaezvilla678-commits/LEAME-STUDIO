@@ -83,13 +83,15 @@ export default function Marquee() {
 
   const row = (
     <ul className="flex shrink-0 items-center">
-      {marquee.map((item) => (
+      {marquee.map((item, i) => (
         <li
           key={item}
-          className="flex items-center font-display text-[clamp(2rem,5vw,4.2rem)] leading-none font-normal whitespace-nowrap italic"
+          className={`px-[0.6em] font-display text-[clamp(2rem,5vw,4.2rem)] leading-none font-normal whitespace-nowrap ${
+            // Sin puntos entre palabras: se alternan cursiva y redonda.
+            i % 2 === 0 ? "italic" : "text-rosa"
+          }`}
         >
-          <span className="px-[0.45em]">{item}</span>
-          <span className="text-rosa not-italic">·</span>
+          {item}
         </li>
       ))}
     </ul>

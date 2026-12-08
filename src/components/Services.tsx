@@ -56,7 +56,6 @@ export default function Services() {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <SectionLabel
-              index="I"
               label={servicesSection.label}
               className="text-vino"
             />
@@ -100,12 +99,8 @@ export default function Services() {
                 aria-hidden
                 className="absolute inset-0 -z-10 origin-left scale-x-0 bg-vino/[0.035] transition-transform duration-[400ms] ease-leame group-hover:scale-x-100 group-data-[active=true]:scale-x-100"
               />
-              <div className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-5 py-9 lg:grid-cols-12 lg:items-baseline lg:gap-x-8 lg:py-12">
-                <span className="font-display text-lg text-vino/80 italic tabular-nums transition-transform duration-[400ms] ease-leame group-data-[active=true]:translate-x-1.5 lg:col-span-1 lg:group-hover:translate-x-3">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-
-                <h3 className="font-display text-[clamp(2rem,4.6vw,3.9rem)] leading-[1] font-normal text-vino lg:col-span-5">
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 py-9 lg:grid-cols-12 lg:items-baseline lg:gap-x-8 lg:py-12">
+                <h3 className="font-display text-[clamp(2rem,4.6vw,3.9rem)] leading-[1] font-normal text-vino lg:col-span-6">
                   {/* block (no inline-block): así la línea base de la fila es la del
                       primer renglón del título y el número no se desalinea. */}
                   <span className="block transition-transform duration-[400ms] ease-leame group-hover:translate-x-3 group-focus-within:translate-x-3 group-data-[active=true]:translate-x-3 lg:group-hover:translate-x-6 lg:group-focus-within:translate-x-6">
@@ -113,30 +108,26 @@ export default function Services() {
                   </span>
                 </h3>
 
-                <div className="col-start-2 lg:col-span-4 lg:col-start-auto">
+                <div className="lg:col-span-4">
                   <p className="max-w-md leading-relaxed text-tinta/80">
                     {s.description}
                   </p>
                   <ul
-                    className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5"
+                    className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5"
                     aria-label={`${ui.serviceIncludes}: ${s.title}`}
                   >
                     {s.includes.map((item) => (
                       <li
                         key={item}
-                        className="eyebrow flex items-center gap-2 text-xs text-tinta/70"
+                        className="eyebrow text-xs text-tinta/70"
                       >
-                        <span
-                          aria-hidden
-                          className="size-1 rounded-full bg-vino/50"
-                        />
                         {item}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="col-start-2 lg:col-span-2 lg:col-start-auto lg:justify-self-end">
+                <div className="lg:col-span-2 lg:justify-self-end">
                   <a
                     href="#chat"
                     onClick={() => requestQuote(s.title)}

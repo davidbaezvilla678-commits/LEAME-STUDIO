@@ -37,7 +37,6 @@ export default function Proposals() {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <SectionLabel
-              index="II"
               label={proposalsSection.label}
               className="text-vino"
             />

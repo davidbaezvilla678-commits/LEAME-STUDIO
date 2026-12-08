@@ -149,7 +149,7 @@ export default function Footer() {
 
         <div className="flex flex-col items-start justify-between gap-1 border-t border-crema/15 py-4 text-sm text-crema/75 sm:flex-row sm:items-center">
           <p className="py-3">
-            © {new Date().getFullYear()} {brand.name} {brand.descriptor} ·{" "}
+            © {new Date().getFullYear()} {brand.name} {brand.descriptor},{" "}
             {contact.city}
           </p>
           <a href="#inicio" className={`${linkClass} group gap-2`}>

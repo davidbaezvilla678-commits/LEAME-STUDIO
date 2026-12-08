@@ -70,13 +70,13 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     const dl = await p.$eval('#contacto dl', d => d.innerText);
     check('A6 sin "Correo" duplicado en la lista lateral', !/correo/i.test(dl), dl.replace(/\s+/g, ' '));
     // B7
-    const tagCount = await p.evaluate(() => [...document.querySelectorAll('body *:not(script):not(style)')].filter(e => e.childElementCount === 0 && /Every brand has a story/.test(e.textContent)).map(e => e.closest('section,footer')?.id || e.closest('footer')?.tagName || '?'));
-    check('B7 "Every brand has a story" solo en hero y sobre', tagCount.length === 2 && tagCount.every(x => x === 'inicio'), tagCount.join(','));
+    const heroT = await p.evaluate(() => ({ h1: document.querySelector('#hero-title span[aria-hidden]').textContent, tag: /Every brand has a story/.test(document.querySelector('#inicio').textContent), stamp: !!document.querySelector('[data-stamp-spin]'), img: !!document.querySelector('#inicio figure img[alt]'), corners: [...document.querySelectorAll('#inicio p.eyebrow')].map(e => e.textContent) }));
+    check('B7 hero: LÉAME único titular, foto del teléfono, esquinas, sin frase cursiva ni sello', heroT.h1 === 'LÉAME' && !heroT.tag && !heroT.stamp && heroT.img && heroT.corners.join('|') === 'Creative Studio|Querétaro|Branding y marketing', JSON.stringify(heroT));
     // B8 hueco hero → servicios
     await p.evaluate(() => scrollTo(0, 0)); await wait(p, 600);
     const gap = await p.evaluate(() => {
-      const ctas = [...document.querySelectorAll('#inicio [data-hero-reveal="cta"]')].map(e => e.getBoundingClientRect().bottom + scrollY);
-      const meta = document.querySelector('#inicio [data-hero-reveal="meta"]').getBoundingClientRect().bottom + scrollY;
+      const ctas = [...document.querySelectorAll('#inicio a')].map(e => e.getBoundingClientRect().bottom + scrollY);
+      const meta = document.querySelector('#inicio > div:last-child').getBoundingClientRect().bottom + scrollY;
       const label = document.querySelector('#presentacion p.eyebrow').getBoundingClientRect().top + scrollY; // la sección que sigue al hero
       return { ctaToLabel: Math.round(label - Math.max(...ctas)), metaToLabel: Math.round(label - meta) };
     });
@@ -105,8 +105,8 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     const foot = await p.$eval('footer', f => f.innerText);
     check('B10 sin "Think different"', !/different/i.test(foot), foot.split('\n').filter(Boolean).slice(0, 3).join(' / '));
     // C11
-    const labels = await p.$$eval('section p.eyebrow span.font-display', s => s.map(x => x.textContent));
-    check('C11 rótulos de sección en romanos', labels.join(',') === 'I,II,III,IV,V', labels.join(','));
+    const marks = await p.evaluate(() => ({ romanos: document.querySelectorAll('section p.eyebrow span.font-display').length, numeros: [...document.querySelectorAll('#servicios span, #proceso li > span')].filter(e => /^\s*0?\d\s*$/.test(e.textContent)).length, puntos: (document.body.innerText.match(/ · |·/g) || []).length }));
+    check('C11 sin numeración de secciones (I–V, 01–05) ni puntos separadores', marks.romanos === 0 && marks.numeros === 0 && marks.puntos === 0, JSON.stringify(marks));
     // C12
     const hb = await p.locator('header a.rounded-full[href="#chat"]').boundingBox();
     await p.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await p.mouse.move(hb.x + hb.width - 2, hb.y + hb.height - 2, { steps: 4 }); await wait(p, 400);

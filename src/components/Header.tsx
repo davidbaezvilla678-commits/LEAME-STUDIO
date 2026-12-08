@@ -287,12 +287,6 @@ export default function Header() {
                         className="flex min-h-14 items-center justify-between font-display text-[2rem] leading-none text-vino"
                       >
                         {item.label}
-                        <span
-                          aria-hidden
-                          className="font-display text-base text-vino/60 italic"
-                        >
-                          {["I", "II", "III", "IV", "V"][i]}
-                        </span>
                       </a>
                     </motion.li>
                   ))}

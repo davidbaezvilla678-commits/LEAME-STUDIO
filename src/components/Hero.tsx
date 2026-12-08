@@ -1,12 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { animate, stagger } from "framer-motion";
 import Button from "./Button";
-import Envelope from "./Envelope";
-import WriteOn from "./WriteOn";
-import { brand, contact, hero, ui } from "@/content/site";
-import { getGsap, MOTION_OK } from "@/lib/gsap";
+import { brand, hero, ui } from "@/content/site";
+import telefono from "@/assets/hero/telefono-terciopelo.jpg";
 import {
   EASE,
   prefersReducedMotion,
@@ -14,226 +13,45 @@ import {
   useIsoLayoutEffect,
 } from "@/lib/motion";
 import { plain, splitWords } from "@/lib/words";
-import { whenIdle } from "@/lib/idle";
 
+/**
+ * Inicio: una sola palabra enorme (LÉAME), la foto de la campaña encima
+ * de las letras y datos pequeños en las esquinas. Un único movimiento de
+ * entrada: las letras suben desde su línea y la foto llega con ellas.
+ */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const words = splitWords(hero.title);
+  const letters = Array.from(brand.name);
+  const support = splitWords(hero.title);
 
   useIsoLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     (window as Window & { __leameReady?: boolean }).__leameReady = true;
+    if (prefersReducedMotion()) return;
 
-    /* Entrada escalonada (Framer Motion) */
-    const controls: { stop: () => void }[] = [];
-    if (!prefersReducedMotion()) {
-      const q = (s: string) => Array.from(el.querySelectorAll<HTMLElement>(s));
-      const fadeUp = {
-        opacity: [0, 1],
-        transform: ["translateY(18px)", "translateY(0px)"],
-      };
-      controls.push(
-        animate(
-          q('[data-hero-reveal="script"]'),
-          { opacity: [0, 1] },
-          { duration: 0.4, ease: EASE, delay: 0.1 },
-        ),
-        /* La frase en cursiva se "escribe" de izquierda a derecha. */
-        animate(
-          q("[data-hero-reveal=script] [data-write]"),
-          { transform: ["translateX(-101%)", "translateX(0%)"] },
-          { duration: 1.5, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
-        ),
-        animate(
-          q("[data-hero-reveal=script] [data-write-inner]"),
-          { transform: ["translateX(101%)", "translateX(0%)"] },
-          { duration: 1.5, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
-        ),
-        animate(
-          q("[data-hero-word]"),
-          { transform: ["translateY(110%)", "translateY(0%)"] },
-          {
-            duration: 0.7,
-            ease: EASE,
-            delay: stagger(0.035, { startDelay: 0.22 }),
-          },
-        ),
-        animate(q('[data-hero-reveal="sub"]'), fadeUp, {
-          duration: 0.7,
-          ease: EASE,
-          delay: 0.7,
-        }),
-        animate(q('[data-hero-reveal="cta"]'), fadeUp, {
-          duration: 0.6,
-          ease: EASE,
-          delay: stagger(0.08, { startDelay: 0.85 }),
-        }),
-        animate(
-          q('[data-hero-reveal="art"]'),
-          {
-            opacity: [0, 1],
-            transform: ["translateY(40px)", "translateY(0px)"],
-          },
-          { duration: 0.7, ease: EASE, delay: 0.45 },
-        ),
-        animate(
-          q('[data-hero-reveal="meta"]'),
-          { opacity: [0, 1] },
-          { duration: 0.7, ease: EASE, delay: 1.1 },
-        ),
-      );
-
-      /* El sobre llega cerrado, el sello se presiona, la solapa se abre
-         y la tarjeta sale. El estado final es el mismo que sin animación. */
-      const flap = el.querySelector<HTMLElement>("[data-env-flap]");
-      const card = el.querySelector<HTMLElement>("[data-env-card]");
-      const seal = el.querySelector<HTMLElement>("[data-env-seal]");
-      if (flap && card && seal) {
-        const closed = "rotateX(0deg) scaleY(1)";
-        const open = "rotateX(180deg) scaleY(0.613)";
-        flap.style.zIndex = "5"; // cerrada: por encima de la tarjeta y del bolsillo
-        flap.style.transform = closed;
-        card.style.transform = "translateY(100%)"; // escondida dentro del sobre
-
-        controls.push(
-          animate(
-            seal,
-            { transform: ["scale(1)", "scale(0.9)", "scale(1)"] },
-            { duration: 0.45, ease: EASE, delay: 1.0 },
-          ),
-        );
-        const opening = animate(
-          flap,
-          { transform: [closed, open] },
-          { duration: 0.7, ease: EASE, delay: 1.3 },
-        );
-        opening.then(() => {
-          flap.style.zIndex = ""; // abierta: vuelve detrás de la tarjeta
-        });
-        controls.push(
-          opening,
-          animate(
-            card,
-            { transform: ["translateY(100%)", "translateY(0%)"] },
-            { duration: 0.7, ease: EASE, delay: 2.0 },
-          ),
-        );
-      }
-    }
-
-    /* Parallax y salida atados al scroll (GSAP) */
-    const { gsap, ScrollTrigger } = getGsap();
-    let mm: ReturnType<typeof gsap.matchMedia> | undefined;
-    const cancel = whenIdle(() => {
-      mm = gsap.matchMedia();
-      mm.add(
-        MOTION_OK,
-        () => {
-          const scrub = {
-            trigger: el,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          };
-          gsap.to("[data-hero-content]", {
-            yPercent: -14,
-            opacity: 0,
-            ease: "none",
-            scrollTrigger: { ...scrub, end: "bottom 25%" },
-          });
-          gsap.to('[data-parallax="envelope"]', {
-            y: 90,
-            rotate: -2,
-            ease: "none",
-            scrollTrigger: scrub,
-          });
-          gsap.to('[data-parallax="card"]', {
-            y: -70,
-            rotate: 3,
-            ease: "none",
-            scrollTrigger: scrub,
-          });
-          gsap.to('[data-parallax="seal"]', {
-            y: 18,
-            rotate: 28,
-            ease: "none",
-            scrollTrigger: scrub,
-          });
-          gsap.to('[data-parallax="ring"]', {
-            y: -120,
-            rotate: 40,
-            ease: "none",
-            scrollTrigger: scrub,
-          });
+    const q = (s: string) => Array.from(el.querySelectorAll<HTMLElement>(s));
+    const controls = [
+      animate(
+        q("[data-hero-word]"),
+        { transform: ["translateY(105%)", "translateY(0%)"] },
+        { duration: 1.1, ease: EASE, delay: stagger(0.06, { startDelay: 0.1 }) },
+      ),
+      animate(
+        q('[data-hero-reveal="photo"]'),
+        {
+          opacity: [0, 1],
+          transform: ["translateY(28px)", "translateY(0px)"],
         },
-        el,
-      );
-
-      /* El texto del matasellos gira siempre; acelera con el scroll y
-         cambia de sentido al subir, igual que la cinta. */
-      mm.add(
-        MOTION_OK,
-        () => {
-          const ring = el.querySelector("[data-stamp-spin]");
-          if (!ring) return;
-          const spin = gsap.to(ring, {
-            rotation: 360,
-            svgOrigin: "50 50",
-            duration: 28,
-            ease: "none",
-            repeat: -1,
-          });
-          spin.totalTime(spin.duration() * 200); // margen para girar al revés
-          let direction = 1;
-          const settle = gsap.quickTo(spin, "timeScale", {
-            duration: 1.2,
-            ease: "power3.out",
-          });
-          // Se detiene con el cursor encima del sello (WCAG 2.2.2).
-          const stamp = ring.closest("svg") ?? ring;
-          let active = true;
-          let held = false;
-          const hold = () => {
-            held = true;
-            spin.pause();
-          };
-          const release = () => {
-            held = false;
-            if (active) spin.play();
-          };
-          stamp.addEventListener("pointerenter", hold);
-          stamp.addEventListener("pointerleave", release);
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top top",
-            end: "bottom top",
-            onToggle: (self) => {
-              active = self.isActive;
-              if (active && !held) spin.play();
-              else spin.pause();
-            },
-            onUpdate: (self) => {
-              const v = self.getVelocity();
-              if (v !== 0) direction = v > 0 ? 1 : -1;
-              spin.timeScale(Math.min(6, 1 + Math.abs(v) / 300) * direction);
-              settle(direction);
-            },
-          });
-          return () => {
-            stamp.removeEventListener("pointerenter", hold);
-            stamp.removeEventListener("pointerleave", release);
-          };
-        },
-        el,
-      );
-    }, 600);
-
-    return () => {
-      controls.forEach((c) => c.stop());
-      cancel();
-      mm?.revert();
-    };
+        { duration: 1.1, ease: EASE, delay: 0.3 },
+      ),
+      animate(
+        q('[data-hero-reveal="rest"]'),
+        { opacity: [0, 1] },
+        { duration: 0.8, ease: EASE, delay: 0.75 },
+      ),
+    ];
+    return () => controls.forEach((c) => c.stop());
   }, []);
 
   return (
@@ -241,81 +59,90 @@ export default function Hero() {
       ref={root}
       id="inicio"
       aria-labelledby="hero-title"
-      className="on-dark relative isolate flex min-h-svh flex-col justify-center pt-28 pb-16 text-crema lg:pt-32 lg:pb-24"
+      className="on-dark relative isolate flex min-h-svh flex-col pt-24 pb-8 text-crema sm:pt-28 lg:pb-10"
     >
-      {/* Anillo decorativo, solo forma */}
+      {/* Esquinas superiores */}
       <div
-        data-parallax="ring"
-        aria-hidden
-        className="pointer-events-none absolute top-[12%] -left-[18vw] -z-10 aspect-square w-[46vw] min-w-[320px] rounded-full border border-rosa/20"
-      ></div>
-
-      <div
-        data-hero-content
-        className="mx-auto grid w-full max-w-[1400px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12"
+        data-hero-reveal="rest"
+        className="mx-auto flex w-full max-w-[1400px] items-start justify-between px-5 text-crema/75 sm:px-8 lg:px-12"
       >
-        <div className="lg:col-span-7">
-          <p
-            data-hero-reveal="script"
-            className="font-script text-[clamp(2.1rem,4.2vw,3.4rem)] leading-none text-rosa"
-          >
-            <WriteOn>{brand.tagline}</WriteOn>
-          </p>
+        <p className="eyebrow">{ui.heroCorners.topLeft}</p>
+        <p className="eyebrow">{ui.heroCorners.topRight}</p>
+      </div>
 
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-5 sm:px-8 lg:px-12">
+        {/* La palabra */}
+        <div className="relative mt-10 sm:mt-6">
           <h1
             id="hero-title"
-            className="mt-6 font-display text-[clamp(2.35rem,5.4vw,5.1rem)] leading-[1.04] font-normal tracking-[-0.01em] text-balance"
+            className="text-center font-display text-[clamp(5.4rem,27vw,22.5rem)] leading-[0.82] font-normal tracking-[-0.025em]"
           >
-            <span className="sr-only">{plain(hero.title)}</span>
-            <span aria-hidden>
-              {words.map((w, i) => (
-                <span key={i} className="mask-line">
-                  <span
-                    data-hero-word
-                    className={w.italic ? "italic text-rosa" : undefined}
-                  >
-                    {w.text}
-                  </span>
-                  {i < words.length - 1 ? " " : null}
+            <span className="sr-only">
+              {brand.name} {brand.descriptor}
+            </span>
+            <span aria-hidden className="inline-flex">
+              {letters.map((l, i) => (
+                // El acento de la É sobresale: la máscara se agranda hacia arriba.
+                <span key={i} className="mask-line -mt-[0.3em] pt-[0.3em]">
+                  <span data-hero-word>{l}</span>
                 </span>
               ))}
             </span>
           </h1>
 
-          <p
-            data-hero-reveal="sub"
-            className="mt-8 max-w-[34rem] text-[clamp(1.02rem,1.3vw,1.15rem)] leading-relaxed font-light text-crema/85"
+          {/* La foto, encima de las letras */}
+          <figure
+            data-hero-reveal="photo"
+            className="absolute top-[58%] left-[56%] z-10 w-[min(38vw,13rem)] -translate-x-1/2 sm:top-[60%] sm:w-[min(28vw,15rem)] lg:left-[46%] lg:w-[min(19vw,17.5rem)]"
           >
-            {hero.subtitle}
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <span data-hero-reveal="cta" className="inline-block">
-              <Button href="#chat" onClick={() => requestQuote()}>
-                {hero.primaryCta}
-              </Button>
-            </span>
-            <span data-hero-reveal="cta" className="inline-block">
-              <Button href="#servicios" variant="outline">
-                {hero.secondaryCta}
-              </Button>
-            </span>
-          </div>
+            {/* Luz suave detrás, como si la foto estuviera iluminada */}
+            <span
+              aria-hidden
+              className="absolute -inset-[30%] -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(214_165_159/0.22),transparent)]"
+            />
+            <Image
+              src={telefono}
+              alt="Auricular de teléfono rosa colgando de su cable sobre un sillón de terciopelo vino, de la campaña de LÉAME."
+              sizes="(min-width: 1024px) 19vw, (min-width: 640px) 28vw, 42vw"
+              preload
+              className="h-auto w-full rounded-[2px] shadow-[0_2px_4px_rgb(0_0_0/0.25),0_18px_30px_-8px_rgb(0_0_0/0.45),0_50px_90px_-30px_rgb(0_0_0/0.7)]"
+            />
+          </figure>
         </div>
 
-        <div className="flex justify-center lg:col-span-5 lg:justify-end">
-          <div data-hero-reveal="art">
-            <Envelope />
+        {/* Texto de apoyo y botones */}
+        <div
+          data-hero-reveal="rest"
+          className="relative z-20 mt-[min(64vw,15.5rem)] sm:mt-[min(40vw,16rem)] lg:mt-14 lg:ml-auto lg:w-[min(30rem,38%)]"
+        >
+          <p className="font-display text-[clamp(1.35rem,2vw,1.75rem)] leading-[1.2] text-balance">
+            <span className="sr-only">{plain(hero.title)}</span>
+            <span aria-hidden>
+              {support.map((w, i) => (
+                <span key={i} className={w.italic ? "italic text-rosa" : undefined}>
+                  {w.text}
+                  {i < support.length - 1 ? " " : null}
+                </span>
+              ))}
+            </span>
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Button href="#chat" onClick={() => requestQuote()}>
+              {hero.primaryCta}
+            </Button>
+            <Button href="#servicios" variant="outline">
+              {hero.secondaryCta}
+            </Button>
           </div>
         </div>
       </div>
 
+      {/* Esquina inferior */}
       <div
-        data-hero-reveal="meta"
-        className="mx-auto mt-14 flex w-full max-w-[1400px] items-end justify-between px-5 text-crema/70 sm:px-8 lg:absolute lg:inset-x-0 lg:bottom-8 lg:mt-0 lg:px-12"
+        data-hero-reveal="rest"
+        className="mx-auto mt-10 w-full max-w-[1400px] px-5 text-crema/75 sm:px-8 lg:mt-0 lg:px-12"
       >
-        <p className="eyebrow">{contact.city}</p>
-        <p className="eyebrow hidden sm:block">{ui.heroMeta}</p>
+        <p className="eyebrow">{ui.heroCorners.bottom}</p>
       </div>
     </section>
   );

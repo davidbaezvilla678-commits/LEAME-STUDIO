@@ -56,7 +56,6 @@ export default function Contact() {
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
             <div className="lg:col-span-8">
               <SectionLabel
-                index="V"
                 label={contactSection.label}
                 className="text-vino"
               />
