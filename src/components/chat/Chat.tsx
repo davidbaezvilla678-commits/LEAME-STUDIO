@@ -39,6 +39,8 @@ type Mode =
       total: number;
       /** Alguien pidió cotizar otra vez a medio flujo: esperamos Sí / Seguir. */
       confirmRestart?: { service?: string };
+      /** Dijo "no quiero cotizar": esperamos Salir / Seguir. */
+      confirmExit?: boolean;
     };
 
 type Chip = {
@@ -95,9 +97,8 @@ function findIntent(n: string) {
   return best;
 }
 
-/** Pregunta corta: una respuesta larga con "?" sigue siendo respuesta. */
-const isQuestion = (raw: string) =>
-  /[?¿]/.test(raw) && words(normalize(raw)).length <= 8;
+/** Con signo de interrogación, es pregunta (no respuesta). */
+const isQuestion = (raw: string) => /[?¿]/.test(raw);
 
 /** "logo" → Branding; "Social media" escrito a mano → Social media. */
 function serviceAnswer(text: string, n: string) {
@@ -251,13 +252,16 @@ export default function Chat() {
         const detail = serviceDetail(service);
         if (detail) return botSay(detail);
       }
-      // "¿Cuánto cuesta?": primero por qué no hay precio fijo.
+      // "¿Cuánto cuesta?": se explica y se ofrece el botón; el cuestionario
+      // empieza solo si la persona lo pide.
       if (
         intent.action === "quote" &&
-        modeRef.current.kind !== "quote" &&
         chat.quote.priceKeywords.some((k) => matchesKeyword(n, k))
       )
-        botSay({ text: chat.quote.priceNote });
+        return botSay({
+          text: chat.quote.priceNote,
+          action: { label: chat.quote.priceCta(service), service },
+        });
       answerIntent(intent, service);
     },
     [answerIntent, botSay],
@@ -284,6 +288,12 @@ export default function Chat() {
             text: step.question,
             progress: progressFor(m.asked.length, m.total),
           });
+        // "No quiero cotizar": no es respuesta; se ofrece salir.
+        if (chat.quote.declineKeywords.some((k) => matchesKeyword(n, k))) {
+          setMode({ ...m, confirmRestart: undefined, confirmExit: true });
+          botSay({ text: chat.quote.exitQuestion });
+          return;
+        }
         // Una pregunta a media cotización ("¿cuánto tardan?"): se responde
         // y se retoma la pregunta pendiente, sin guardarla como respuesta.
         if (isQuestion(text)) {
@@ -292,10 +302,14 @@ export default function Chat() {
             const { quoteCta: _skip, ...reply } = intent.reply;
             void _skip;
             botSay(reply);
-            botSay({ text: chat.quote.resumeAfterQuestion });
-            reask();
-            return;
+          } else {
+            botSay({ text: chat.quote.unknownInQuote });
           }
+          if (m.confirmExit || m.confirmRestart)
+            setMode({ ...m, confirmExit: undefined, confirmRestart: undefined });
+          botSay({ text: chat.quote.resumeAfterQuestion });
+          reask();
+          return;
         }
         if (words(n).join("").length < 2) {
           botSay({ text: chat.quote.tooShort });
@@ -437,6 +451,34 @@ export default function Chat() {
     }));
 
   const chips: Chip[] = (() => {
+    if (mode.kind === "quote" && mode.confirmExit) {
+      return [
+        {
+          key: "exit-yes",
+          label: chat.quote.exitYes,
+          onSelect: () => {
+            push({ from: "user", text: chat.quote.exitYes });
+            setMode({ kind: "idle" });
+            botSay({ text: chat.quote.cancelled });
+          },
+        },
+        {
+          key: "exit-no",
+          label: chat.quote.restartNo,
+          subtle: true,
+          onSelect: () => {
+            const m = modeRef.current;
+            if (m.kind !== "quote") return;
+            push({ from: "user", text: chat.quote.restartNo });
+            setMode({ ...m, confirmExit: undefined });
+            botSay({
+              text: `${chat.quote.resumeText} ${steps[m.step].question}`,
+              progress: progressFor(m.asked.length, m.total),
+            });
+          },
+        },
+      ];
+    }
     if (mode.kind === "quote" && mode.confirmRestart) {
       const service = mode.confirmRestart.service;
       return [

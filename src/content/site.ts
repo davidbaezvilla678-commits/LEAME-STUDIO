@@ -344,6 +344,48 @@ export const chat = {
       },
     },
     {
+      id: "robot",
+      label: null,
+      keywords: [
+        "robot",
+        "eres un bot",
+        "es un bot",
+        "chatbot",
+        "humano",
+        "eres una persona",
+        "es una persona",
+        "persona real",
+        "con una persona",
+        "con alguien",
+        "inteligencia artificial",
+        "chatgpt",
+        "eres real",
+        "automatico",
+      ],
+      reply: {
+        text: `Soy un asistente automático con respuestas preparadas por el estudio (no es inteligencia artificial). Si quieres hablar con una persona, escríbele al estudio por DM a @${instagram}.`,
+        links: [{ label: `DM a @${instagram}`, href: instagramDm }],
+      },
+    },
+    {
+      id: "web",
+      label: null,
+      keywords: [
+        "pagina web",
+        "paginas web",
+        "sitio web",
+        "web",
+        "landing",
+        "tienda en linea",
+        "ecommerce",
+        "app",
+      ],
+      reply: {
+        text: "Hoy los servicios del estudio son branding, marketing, social media, content creation y dirección creativa. Si necesitas algo más, como una página web, menciónalo en tu cotización y el estudio te dice si puede ayudarte.",
+        quoteCta: "Armar mi cotización",
+      },
+    },
+    {
       id: "paquetes",
       label: null,
       keywords: [
@@ -598,11 +640,21 @@ export const chat = {
     // Si preguntan el precio, primero se dice por qué no hay precio fijo.
     priceKeywords: ["precio", "costo", "cuesta", "cuanto cobran", "cuanto sale", "cuanto es", "tarifa"],
     priceNote:
-      "Cada proyecto se cotiza a la medida: el precio depende de lo que necesites. Con estos datos el estudio te manda una cotización exacta.",
+      "Cada proyecto se cotiza a la medida: el precio depende de lo que necesites. Si me respondes unas preguntas rápidas, el estudio te manda una cotización exacta.",
     // Respuesta demasiado corta ("a", "?"): se vuelve a pedir.
     tooShort: "¿Me cuentas un poco más? Con una frase basta.",
     // Hicieron una pregunta a media cotización: se responde y se retoma.
     resumeAfterQuestion: "Sigamos con tu cotización.",
+    // Pregunta a media cotización que el chat no sabe responder.
+    unknownInQuote:
+      "Esa la responde el estudio directamente. Puedes mencionarla en tu cotización y te contestan junto con ella.",
+    // "No quiero cotizar" a media cotización: se ofrece salir.
+    declineKeywords: ["no quiero", "ya no", "no gracias", "no me interesa", "mejor no"],
+    exitQuestion: "Sin problema. ¿Quieres salir de la cotización?",
+    exitYes: "Sí, salir",
+    // Botón bajo la explicación del precio.
+    priceCta: (service?: string) =>
+      service ? `Cotizar ${service}` : "Armar mi cotización",
     cancelLabel: "Cancelar",
     cancelKeywords: ["cancelar", "salir", "olvidalo", "detener"],
     cancelled: "Sin problema, lo dejamos aquí. ¿Te ayudo con algo más?",
