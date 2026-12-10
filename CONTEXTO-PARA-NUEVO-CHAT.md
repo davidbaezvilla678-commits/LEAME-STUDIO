@@ -2,7 +2,7 @@
 
 > **Para el nuevo chat:** pega este archivo completo como primer mensaje (o súbelo) y di:
 > *"Este es el contexto de mi proyecto. Léelo todo antes de hacer nada y sigue las reglas."*
-> Actualizado el 7 de diciembre de 2026.
+> Actualizado el 10 de diciembre de 2026.
 
 ---
 
@@ -83,7 +83,7 @@
 5. **Propuestas** (fondo papel): AurorA, Mōra Matcha y campaña LÉAME, marcadas como **conceptos**. Imágenes en `src/assets/propuestas/` (`aurora.jpg`, `mora.jpg` 922×1152 limpiadas; `leame-telefono.jpg` 819×1024) con next/image calidad 90.
 6. **Marquee** (cinta en movimiento que reacciona al scroll).
 7. **Proceso / Cómo trabajamos** (Escuchamos, Estrategia, Creación, Entrega).
-8. **Conversemos** (fondo vino profundo): chatbot con respuestas fijas (sin IA), búsqueda por palabras sin acentos, flujo de cotización de 4 preguntas con "Copiar resumen". Auricular de teléfono que cuelga de su cable rizado y rebota (resorte GSAP); al descolgarlo inicia la cotización.
+8. **Conversemos** (fondo vino profundo): chatbot con respuestas fijas (sin IA), coincidencia por puntaje que tolera errores de dedo, flujo de cotización de 4 preguntas con "Enviar por DM" y "Copiar resumen" (detalle en §5c). Auricular de teléfono que cuelga de su cable rizado y rebota (resorte GSAP); al descolgarlo inicia la cotización.
 9. **Contacto** (crema) y **pie** (vino) con nombre a todo lo ancho, eslogan y hora local.
 
 ### Archivos clave
@@ -107,6 +107,9 @@ node tools/qa/a11y.js                                 # axe: escritorio, celular
 - Lighthouse: `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx -y lighthouse@13.6.0 <url>`.
 
 ### Historial de commits (más reciente arriba)
+- `21673a3` Chat: preguntas a media cotización, robot y precio sin arrancar solo — ver §5c
+- `1674f53` Chat: entiende mejor y responde más cosas — ver §5c
+- `e53b7ca` Guion del video "La gota de tinta" (`video/GUION-GOTA-DE-TINTA.md`)
 - `7bf5cb1` Mejoras de diseño (Impeccable + Emil Kowalski) — ver §5b
 - `d221528` Vercel: ignorar solo `/video` de la raíz
 - `7893074` Sección Presentación con el video + carpeta `video/` + `tools/qa/` + este archivo
@@ -224,6 +227,25 @@ Crítica con Impeccable (22/32) + skills de Emil Kowalski. Cambios:
 
 ---
 
+## 5c. Mejoras del chatbot (10 dic, publicadas en `main`)
+Archivos: `src/components/chat/Chat.tsx`, `src/content/site.ts` (`chat`), `src/lib/text.ts`.
+- **Cómo elige respuesta**: `findIntent()` suma puntaje por palabra clave (`keywordScore` en `text.ts`); gana la mejor, no la primera. Frases de varias palabras pesan más. Tolera 1 error de dedo (2 en palabras de 8+ letras) solo en palabras clave de 5+ letras. `weight: 0.4` en saludo y gracias para que cualquier pregunta real gane.
+- **Servicio concreto** ("¿qué incluye branding?"): responde solo ese servicio + botón "Cotizar Branding" (arranca con el servicio elegido).
+- **Respuestas nuevas** (`intents`): `propuestas` (portafolio/ejemplos → #propuestas, aclara que son conceptos), `paquetes` (por separado o juntos), `distancia` (otra ciudad: "el estudio te confirma"), `robot` ("asistente automático con respuestas preparadas, no IA" + DM), `web` (páginas web no están entre los servicios; mencionarlo en la cotización). `quoteCta` en una respuesta agrega botón "Armar mi cotización".
+- **Precio** ("¿cuánto cuesta un logo?"): explica que se cotiza a la medida (`priceNote`) y ofrece botón; **no** inicia solo el cuestionario.
+- **A media cotización**:
+  - Todo mensaje con `¿` o `?` es pregunta: se responde (o `unknownInQuote`), "Sigamos con tu cotización." y se repite la pregunta pendiente; no se guarda como respuesta.
+  - "No quiero cotizar" (`declineKeywords`: no quiero, ya no, no gracias, no me interesa, mejor no) → "¿Quieres salir?" con "Sí, salir" / "Seguir donde iba".
+  - Respuesta de menos de 2 letras → "¿Me cuentas un poco más?".
+  - En "servicio", "logo" se guarda como Branding.
+- Segundo mensaje seguido sin entender → manda al DM (`fallback.again`).
+- Tras el resumen siguen los botones de dudas junto a "Empezar de nuevo".
+- Limitación aceptada: una respuesta con "?" o con "ya no…" no se guarda (se repite la pregunta / se ofrece salir).
+- No se inventó nada: precios, tiempos y servicios salen del texto ya existente.
+- Comprobado: 25 pruebas propias del chat (local y en la web publicada) + `verify.js` 41/41.
+
+---
+
 ## 6. Otras entregas hechas en el chat anterior
 - Crítica de diseño y revisión de marca de la página; pulido completo (jerarquía, consistencia, WCAG 2.2 AA, Lighthouse ≥ 95).
 - Cabeceras de seguridad y SEO básico.
@@ -257,6 +279,7 @@ Crítica con Impeccable (22/32) + skills de Emil Kowalski. Cambios:
 9. "Ahora ponemos este video en la página… te lo dejo a tu criterio" + pedir este archivo de contexto.
 10. Instalar skills de Emil Kowalski + Impeccable ("sí, las dos"); activar caveman.
 11. "Todo lo que sea necesario para que la página se vea mejor… muéstrame cómo se va a ver antes" → rama `mejoras-diseno` + capturas → "por ahora quita el correo. y publícalo" → publicado (§5b).
+12. (10 dic, Claude Code en su PC con Windows) "Haz todo lo que veas necesario y también quiero optimizar el chatbot" → mejoras del chat; luego pidió: preguntas a media cotización no se guardan, "no quiero cotizar" ofrece salir, robot/persona, precio sin arrancar solo → "Quiero subirlo a la página" → publicado en `main` (§5c). La página en sí no se tocó (ya estaba pulida).
 
 ---
 
@@ -284,3 +307,9 @@ cd leame && npm install
 npx next build --webpack && npx next start -p 3100
 ```
 Para el video: `cd video && npm install && npm run studio`.
+
+### En la PC del usuario (Windows, Claude Code local)
+- Repo clonado en `C:\Users\19452\LEAME-STUDIO`. Git y GitHub CLI instalados (Git aún puede no estar en el PATH de sesiones viejas: usar `C:\Program Files\Git\cmd\git.exe`).
+- GitHub conectado con `gh auth login` (cuenta `davidbaezvilla678-commits`). Para hacer push sin ventana: `git -c credential.helper= -c "credential.helper=!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential" push`.
+- Compilar: `npx next build --webpack` y `npx next start -p 3100`. Las pruebas usan Playwright (instalarlo aparte; no está en el repo).
+- El usuario no es técnico: darle pasos concretos y hacer por él lo que se pueda.
