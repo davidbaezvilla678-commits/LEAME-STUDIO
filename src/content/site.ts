@@ -264,12 +264,18 @@ export const chatSection = {
  * · `keywords`: palabras que activan la respuesta cuando alguien escribe.
  *   Escríbelas sin acentos y en minúsculas. Basta con el inicio de la palabra
  *   (por ejemplo "cotiz" encuentra "cotizar" y "cotización").
- * · El orden importa: si un mensaje coincide con varias, gana la primera.
+ * · Si un mensaje coincide con varias, gana la que tenga más coincidencias
+ *   (las frases largas pesan más). Se toleran errores de dedo pequeños.
+ *   En empate, gana la que va primero.
+ * · `weight`: menos de 1 para respuestas de cortesía (hola, gracias), así
+ *   cualquier pregunta real en el mismo mensaje gana.
  */
 export type ChatReply = {
   text: string;
   list?: string[];
   links?: { label: string; href: string }[];
+  /** Botón para empezar la cotización debajo de la respuesta. */
+  quoteCta?: string;
 };
 
 export type ChatIntent = {
@@ -279,6 +285,7 @@ export type ChatIntent = {
   reply?: ChatReply;
   /** "quote" inicia el flujo de cotización */
   action?: "quote";
+  weight?: number;
 };
 
 export const chat = {
@@ -301,12 +308,77 @@ export const chat = {
         "costo",
         "cuesta",
         "cuanto cobran",
+        "cuanto sale",
+        "cuanto es",
+        "cuanto me cobra",
         "presupuesto",
         "tarifa",
-        "paquete",
-        "contratar",
+        "quiero contratar",
+        "quiero empezar",
       ],
       action: "quote",
+    },
+    {
+      id: "propuestas",
+      label: null,
+      keywords: [
+        "portafolio",
+        "portfolio",
+        "ejemplo",
+        "trabajos",
+        "clientes",
+        "proyectos anteriores",
+        "referencias",
+        "muestra",
+        "propuesta",
+        "aurora",
+        "mora",
+        "matcha",
+      ],
+      reply: {
+        text: "En Propuestas puedes ver tres conceptos creados por el estudio: AurorA (café), Mōra Matcha y la campaña de LÉAME. No son clientes; muestran cómo pensamos una marca de principio a fin. En Instagram compartimos más.",
+        links: [
+          { label: "Ver propuestas", href: "#propuestas" },
+          { label: `@${instagram}`, href: `https://www.instagram.com/${instagram}/` },
+        ],
+      },
+    },
+    {
+      id: "paquetes",
+      label: null,
+      keywords: [
+        "paquete",
+        "separado",
+        "juntos",
+        "combinar",
+        "varios servicios",
+        "todo incluido",
+      ],
+      reply: {
+        text: "Los cinco servicios se pueden contratar por separado o juntos, con la misma mirada de principio a fin. Si quieres combinar varios, elige «Varios / aún no sé» en la cotización y el estudio te arma la propuesta.",
+        quoteCta: "Armar mi cotización",
+      },
+    },
+    {
+      id: "distancia",
+      label: null,
+      keywords: [
+        "otra ciudad",
+        "otro estado",
+        "en linea",
+        "online",
+        "remoto",
+        "a distancia",
+        "foraneo",
+        "fuera de",
+        "cdmx",
+        "monterrey",
+        "guadalajara",
+      ],
+      reply: {
+        text: `El estudio está en ${city}. Si tu negocio está en otra ciudad, menciónalo en tu cotización o en el DM y el estudio te confirma cómo trabajarían.`,
+        quoteCta: "Armar mi cotización",
+      },
     },
     {
       id: "tiempos",
@@ -324,7 +396,8 @@ export const chat = {
         "rapido",
       ],
       reply: {
-        text: "Dependen del alcance de cada proyecto. El estudio confirma fechas junto con la cotización.",
+        text: "Dependen del alcance de cada proyecto. El estudio confirma fechas junto con la cotización; si tienes una fecha límite, inclúyela ahí.",
+        quoteCta: "Armar mi cotización",
       },
     },
     {
@@ -338,10 +411,14 @@ export const chat = {
         "como funciona",
         "metodologia",
         "trabajan",
+        "como le hacen",
+        "revision",
+        "cambios",
       ],
       reply: {
         text: "Trabajamos en cuatro pasos:",
         list: process.map((step, i) => `${i + 1}. ${step.title}: ${step.text}`),
+        quoteCta: "Armar mi cotización",
       },
     },
     {
@@ -425,6 +502,9 @@ export const chat = {
         "diseno",
         "publicacion",
         "post",
+        "video",
+        "identidad",
+        "estrategia",
       ],
       reply: {
         text: "Estos son nuestros cinco servicios:",
@@ -444,7 +524,9 @@ export const chat = {
         "buenas tardes",
         "hey",
         "que tal",
+        "saludos",
       ],
+      weight: 0.4,
       reply: {
         text: "¡Hola! Pregúntame por servicios, proceso, tiempos o contacto. Si ya tienes un proyecto en mente, te ayudo a armar la cotización.",
       },
@@ -452,7 +534,8 @@ export const chat = {
     {
       id: "gracias",
       label: null,
-      keywords: ["gracias", "thank", "mil gracias", "perfecto", "genial"],
+      keywords: ["gracias", "thank", "mil gracias", "perfecto", "genial", "ok"],
+      weight: 0.4,
       reply: {
         text: "Con gusto. Aquí sigo si necesitas algo más.",
       },
@@ -462,7 +545,13 @@ export const chat = {
   fallback: {
     text: "Esa pregunta la responde mejor el estudio directamente. Si quieres, armamos un resumen de tu proyecto para que se lo envíes.",
     cta: "Armar mi cotización",
+    // Si vuelve a no entender, ofrece el DM directo.
+    again: `Mejor pregúntaselo directo al estudio por DM (@${instagram}); te responden ahí. También puedo ayudarte con servicios, proceso, tiempos o cotización.`,
+    againLinks: [{ label: `DM a @${instagram}`, href: instagramDm }],
   },
+
+  /** Al preguntar por un servicio en concreto ("¿qué incluye branding?"). */
+  serviceDetail: (title: string) => `Cotizar ${title}`,
 
   /** Flujo guiado de cotización: 4 preguntas y un resumen final. */
   quote: {
@@ -506,6 +595,14 @@ export const chat = {
       "Content creation": ["foto", "fotografia", "contenido", "video"],
       "Dirección creativa": ["direccion creativa"],
     } as Record<string, string[]>,
+    // Si preguntan el precio, primero se dice por qué no hay precio fijo.
+    priceKeywords: ["precio", "costo", "cuesta", "cuanto cobran", "cuanto sale", "cuanto es", "tarifa"],
+    priceNote:
+      "Cada proyecto se cotiza a la medida: el precio depende de lo que necesites. Con estos datos el estudio te manda una cotización exacta.",
+    // Respuesta demasiado corta ("a", "?"): se vuelve a pedir.
+    tooShort: "¿Me cuentas un poco más? Con una frase basta.",
+    // Hicieron una pregunta a media cotización: se responde y se retoma.
+    resumeAfterQuestion: "Sigamos con tu cotización.",
     cancelLabel: "Cancelar",
     cancelKeywords: ["cancelar", "salir", "olvidalo", "detener"],
     cancelled: "Sin problema, lo dejamos aquí. ¿Te ayudo con algo más?",

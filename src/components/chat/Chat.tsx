@@ -2,15 +2,22 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { chat, contact, type ChatIntent, type ChatReply } from "@/content/site";
+import {
+  chat,
+  contact,
+  services,
+  type ChatIntent,
+  type ChatReply,
+} from "@/content/site";
 import { EASE, QUOTE_EVENT } from "@/lib/motion";
-import { matchesKeyword, normalize } from "@/lib/text";
+import { keywordScore, matchesKeyword, normalize, words } from "@/lib/text";
 
 type BotMsg = ChatReply & {
   id: number;
   from: "bot";
   summary?: string;
-  action?: { label: string };
+  /** Botón que empieza la cotización (con el servicio ya elegido, si lo hay). */
+  action?: { label: string; service?: string };
   /** "Pregunta 2 de 4" sobre la pregunta de la cotización. */
   progress?: string;
 };
@@ -71,6 +78,53 @@ function inferService(n: string) {
   return undefined;
 }
 
+/** La respuesta que mejor encaja con el mensaje (o ninguna). */
+function findIntent(n: string) {
+  const tokens = words(n);
+  let best: ChatIntent | undefined;
+  let bestScore = 0;
+  for (const it of intents) {
+    const score =
+      it.keywords.reduce((s, k) => s + keywordScore(n, tokens, k), 0) *
+      (it.weight ?? 1);
+    if (score > bestScore) {
+      best = it;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** Pregunta corta: una respuesta larga con "?" sigue siendo respuesta. */
+const isQuestion = (raw: string) =>
+  /[?¿]/.test(raw) && words(normalize(raw)).length <= 8;
+
+/** "logo" → Branding; "Social media" escrito a mano → Social media. */
+function serviceAnswer(text: string, n: string) {
+  const step = steps.find((s) => s.key === "servicio");
+  const options = (step as { options?: string[] } | undefined)?.options ?? [];
+  return (
+    options.find((o) => normalize(o) === n) ?? inferService(n) ?? text
+  );
+}
+
+/** Respuesta + botón de cotizar si la respuesta lo trae. */
+function replyContent(reply: ChatReply): BotContent {
+  const { quoteCta, ...rest } = reply;
+  return quoteCta ? { ...rest, action: { label: quoteCta } } : rest;
+}
+
+/** "¿Qué incluye branding?" → solo ese servicio, con su botón de cotizar. */
+function serviceDetail(title: string): BotContent | undefined {
+  const s = services.find((x) => x.title === title);
+  if (!s) return undefined;
+  return {
+    text: `${s.title}: ${s.description}`,
+    list: s.includes,
+    action: { label: chat.serviceDetail(s.title), service: s.title },
+  };
+}
+
 const progressFor = (asked: number, total: number) =>
   chat.quote.progress(asked, total);
 const order = (id: string) => {
@@ -94,6 +148,8 @@ export default function Chat() {
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const alive = useRef(true);
+  /** Mensajes seguidos sin entender: al segundo se ofrece el DM. */
+  const misses = useRef(0);
 
   useEffect(() => {
     alive.current = true;
@@ -166,9 +222,45 @@ export default function Chat() {
   const answerIntent = useCallback(
     (intent: ChatIntent, service?: string) => {
       if (intent.action === "quote") requestQuoteFlow(service);
-      else if (intent.reply) botSay(intent.reply);
+      else if (intent.reply) botSay(replyContent(intent.reply));
     },
     [botSay, requestQuoteFlow],
+  );
+
+  /** Texto libre fuera de la cotización. */
+  const answerFree = useCallback(
+    (n: string) => {
+      const intent = findIntent(n);
+      if (!intent) {
+        misses.current += 1;
+        botSay(
+          misses.current >= 2
+            ? { text: chat.fallback.again, links: chat.fallback.againLinks }
+            : { text: chat.fallback.text, action: { label: chat.fallback.cta } },
+        );
+        return;
+      }
+      misses.current = 0;
+      const service = inferService(n);
+      // Un servicio en concreto, sin pedir la lista completa.
+      if (
+        intent.id === "servicios" &&
+        service &&
+        !matchesKeyword(n, "servicios")
+      ) {
+        const detail = serviceDetail(service);
+        if (detail) return botSay(detail);
+      }
+      // "¿Cuánto cuesta?": primero por qué no hay precio fijo.
+      if (
+        intent.action === "quote" &&
+        modeRef.current.kind !== "quote" &&
+        chat.quote.priceKeywords.some((k) => matchesKeyword(n, k))
+      )
+        botSay({ text: chat.quote.priceNote });
+      answerIntent(intent, service);
+    },
+    [answerIntent, botSay],
   );
 
   /** Texto libre o botón de opción. */
@@ -186,8 +278,32 @@ export default function Chat() {
           botSay({ text: chat.quote.cancelled });
           return;
         }
+        const step = steps[m.step];
+        const reask = () =>
+          botSay({
+            text: step.question,
+            progress: progressFor(m.asked.length, m.total),
+          });
+        // Una pregunta a media cotización ("¿cuánto tardan?"): se responde
+        // y se retoma la pregunta pendiente, sin guardarla como respuesta.
+        if (isQuestion(text)) {
+          const intent = findIntent(n);
+          if (intent?.reply && (intent.weight ?? 1) >= 1) {
+            const { quoteCta: _skip, ...reply } = intent.reply;
+            void _skip;
+            botSay(reply);
+            botSay({ text: chat.quote.resumeAfterQuestion });
+            reask();
+            return;
+          }
+        }
+        if (words(n).join("").length < 2) {
+          botSay({ text: chat.quote.tooShort });
+          return;
+        }
         // Si había una pregunta de reinicio pendiente, escribir cuenta como "seguir".
-        const answers = { ...m.answers, [steps[m.step].key]: text };
+        const value = step.key === "servicio" ? serviceAnswer(text, n) : text;
+        const answers = { ...m.answers, [step.key]: value };
         const next = nextStep(answers, m.step + 1);
         if (next === -1) {
           // El resumen trae sus acciones (enviar, copiar) al final del mensaje.
@@ -213,22 +329,14 @@ export default function Chat() {
         return;
       }
 
-      const intent = intents.find((it) =>
-        it.keywords.some((k) => matchesKeyword(n, k)),
-      );
-      if (intent) answerIntent(intent, inferService(n));
-      else
-        botSay({
-          text: chat.fallback.text,
-          action: { label: chat.fallback.cta },
-        });
+      answerFree(n);
     },
-    [answerIntent, botSay, push],
+    [answerFree, botSay, push],
   );
 
-  const onFallbackAction = (label: string) => {
+  const onFallbackAction = (label: string, service?: string) => {
     push({ from: "user", text: label });
-    requestQuoteFlow();
+    requestQuoteFlow(service);
     focusInput();
   };
 
@@ -315,6 +423,19 @@ export default function Chat() {
   };
 
   /* ── Botones rápidos según el momento de la conversación ── */
+  const quickChips: Chip[] = intents
+    .filter((it) => it.label && quickOrder.includes(it.id))
+    .sort((a, b) => order(a.id) - order(b.id))
+    .map((it) => ({
+      key: it.id,
+      label: it.label!,
+      primary: it.action === "quote",
+      onSelect: () => {
+        push({ from: "user", text: it.label! });
+        answerIntent(it);
+      },
+    }));
+
   const chips: Chip[] = (() => {
     if (mode.kind === "quote" && mode.confirmRestart) {
       const service = mode.confirmRestart.service;
@@ -382,20 +503,11 @@ export default function Chat() {
             startQuote();
           },
         },
+        // Después del resumen siguen a mano las demás dudas.
+        ...quickChips.filter((c) => c.key !== "cotizar"),
       ];
     }
-    return intents
-      .filter((it) => it.label && quickOrder.includes(it.id))
-      .sort((a, b) => order(a.id) - order(b.id))
-      .map((it) => ({
-        key: it.id,
-        label: it.label!,
-        primary: it.action === "quote",
-        onSelect: () => {
-          push({ from: "user", text: it.label! });
-          answerIntent(it);
-        },
-      }));
+    return quickChips;
   })();
 
   const quoteStep = mode.kind === "quote" ? steps[mode.step] : null;
@@ -492,7 +604,9 @@ export default function Chat() {
                     {m.action && (
                       <button
                         type="button"
-                        onClick={() => onFallbackAction(m.action!.label)}
+                        onClick={() =>
+                          onFallbackAction(m.action!.label, m.action!.service)
+                        }
                         className="mt-3 min-h-11 rounded-full bg-vino px-5 text-sm font-medium text-crema transition-transform duration-200 ease-leame active:scale-[0.97]"
                       >
                         {m.action.label}
